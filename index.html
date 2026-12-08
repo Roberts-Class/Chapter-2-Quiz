@@ -1,0 +1,3130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A Faraway World — Chapter 2: A Good Friend (Live Multi-iPad Quiz)</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js for procedural sound effects -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Synchronous Cover Background Fallback Handler (loaded before body renders) -->
+  <script>
+    window.handleCoverBgError = function (img) {
+      if (!img) return;
+      var fallbacks = [
+        "images/cover.PNG",
+        "images/cover.jpg",
+        "images/cover.JPG",
+        "images/cover.jpeg",
+        "cover.png"
+      ];
+      var step = parseInt(img.getAttribute("data-fallback-step") || "0", 10);
+      if (step < fallbacks.length) {
+        img.setAttribute("data-fallback-step", String(step + 1));
+        img.src = fallbacks[step];
+      } else {
+        img.style.display = "none";
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-deep: #090e1d;
+      --glass-bg: rgba(10, 17, 34, 0.56);
+      --glass-border: rgba(203, 213, 225, 0.26);
+      --gold: #f59e0b;
+      --teal: #14b8a6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    /* Full-Screen Book Cover Background (images/cover.png) */
+    #book-cover-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 15%, #1e293b 0%, #0f172a 48%, #060a14 100%);
+    }
+
+    #book-cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      filter: saturate(1.12) contrast(1.04) brightness(1.04);
+    }
+
+    #book-cover-img.loaded {
+      opacity: 1;
+    }
+
+    #book-cover-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(9, 14, 29, 0.28) 0%,
+        rgba(9, 14, 29, 0.14) 45%,
+        rgba(9, 14, 29, 0.36) 100%
+      );
+    }
+
+    /* Ambient Starfield (visible when cover image isn't present or subtly overlaid) */
+    #stars-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 14% 24%, rgba(255,255,255,0.45), transparent),
+        radial-gradient(1.5px 1.5px at 78% 18%, rgba(251,191,36,0.45), transparent),
+        radial-gradient(2px 2px at 42% 68%, rgba(56,189,248,0.35), transparent),
+        radial-gradient(1.5px 1.5px at 88% 72%, rgba(255,255,255,0.4), transparent),
+        radial-gradient(1.5px 1.5px at 26% 84%, rgba(251,191,36,0.3), transparent);
+      opacity: 0.65;
+    }
+
+    #app-shell {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Glassmorphism Panels (Lighter blur so cover artwork shines clearly behind) */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 16px 38px rgba(2, 6, 23, 0.38);
+    }
+
+    .glass-card {
+      background: rgba(10, 17, 34, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(203, 213, 225, 0.25);
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.36);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(251, 191, 36, 0.58);
+    }
+
+    /* 10-Box Rearrangement Board Cards */
+    .seq-box {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: rgba(11, 18, 36, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 2px solid rgba(148, 163, 184, 0.34);
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 10px 24px rgba(2, 6, 23, 0.42);
+    }
+
+    .seq-box:hover {
+      border-color: rgba(251, 191, 36, 0.7);
+      transform: translateY(-2px);
+    }
+
+    .seq-box.selected-box {
+      border-color: #fbbf24 !important;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.45), 0 16px 34px rgba(245, 158, 11, 0.35);
+      transform: translateY(-4px) scale(1.015);
+      z-index: 15;
+    }
+
+    .seq-box.hint-glow {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.5), 0 0 28px rgba(56, 189, 248, 0.45);
+      animation: pulseGlow 1s ease-in-out infinite alternate;
+    }
+
+    .seq-box.check-scanning {
+      border-color: #fbbf24 !important;
+      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.55);
+      transform: scale(1.03);
+      z-index: 20;
+    }
+
+    .seq-box.check-correct {
+      border-color: #10b981 !important;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.45), 0 10px 24px rgba(16, 185, 129, 0.22);
+    }
+
+    .seq-box.check-wrong {
+      border-color: #f43f5e !important;
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.45), 0 10px 24px rgba(244, 63, 94, 0.22);
+    }
+
+    @keyframes pulseGlow {
+      from { transform: scale(1); }
+      to { transform: scale(1.025); }
+    }
+
+    /* Subtle Ken Burns moving images */
+    @keyframes kenBurnsSlow {
+      0% { transform: scale(1.0) translate(0%, 0%); }
+      50% { transform: scale(1.08) translate(-1.5%, -1%); }
+      100% { transform: scale(1.0) translate(0%, 0%); }
+    }
+
+    .motion-on .scene-photo {
+      animation: kenBurnsSlow 14s ease-in-out infinite;
+    }
+
+    .scene-photo-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .scene-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Full-Screen Box Heights for TV & iPad */
+    .grid-all-10 .seq-box {
+      height: 100%;
+      min-height: clamp(220px, 37vh, 390px);
+    }
+
+    .grid-all-10 .scene-photo-wrap {
+      height: 45%;
+    }
+
+    .grid-zoom-5 .seq-box {
+      height: 100%;
+      min-height: clamp(360px, 68vh, 640px);
+    }
+
+    .grid-zoom-5 .scene-photo-wrap {
+      height: 48%;
+    }
+
+    @media (max-width: 640px) {
+      .grid-all-10 .seq-box {
+        height: 230px;
+        min-height: 230px;
+      }
+      .grid-zoom-5 .seq-box {
+        height: 290px;
+        min-height: 290px;
+      }
+    }
+
+    /* Auto-Fit Text Container */
+    .card-text-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 8px;
+      overflow: hidden;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .card-text-fit {
+      text-align: center;
+      font-weight: 700;
+      line-height: 1.18;
+      color: #f8fafc;
+      word-break: break-word;
+      width: 100%;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Result Stamp */
+    .result-stamp {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      width: 58px;
+      height: 58px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 900;
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+
+    .result-stamp.show {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+    }
+
+    /* Jump Slot Popover */
+    .slot-picker-popover {
+      position: absolute;
+      inset: 6px;
+      background: rgba(9, 14, 29, 0.96);
+      border: 2px solid #fbbf24;
+      border-radius: 0.75rem;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    /* Toast Notification */
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      width: min(92vw, 480px);
+    }
+
+    .toast-pill {
+      pointer-events: auto;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-align: center;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.45);
+      animation: toastIn 0.25s ease;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Confetti */
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      z-index: 120;
+      pointer-events: none;
+      animation: confettiFall 2.8s linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.45); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(251, 191, 36, 0.65); }
+  </style>
+</head>
+<body class="motion-on">
+  <!-- Full-Screen Book Cover Layer (images/cover.png) -->
+  <div id="book-cover-bg" aria-hidden="true">
+    <img id="book-cover-img"
+         src="images/cover.png"
+         alt=""
+         onload="this.classList.add('loaded')"
+         onerror="if(window.handleCoverBgError) window.handleCoverBgError(this)" />
+    <div id="book-cover-scrim"></div>
+  </div>
+  <div id="stars-layer" aria-hidden="true"></div>
+
+  <!-- Main Application Shell -->
+  <div id="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 glass-panel border-b border-slate-500/40 px-3 sm:px-6 py-2.5">
+      <div class="w-full max-w-[1920px] mx-auto flex flex-wrap items-center justify-between gap-2">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 font-display font-black text-lg sm:text-xl flex items-center justify-center shadow-lg shrink-0">
+            2
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-display font-extrabold text-sm sm:text-lg text-white leading-tight truncate">
+              A Faraway World <span class="text-amber-300">• Chapter 2</span>
+            </h1>
+            <p class="text-[11px] sm:text-xs text-slate-200/85 truncate">
+              "A Good Friend" — Live Multi-iPad Sequencing &amp; Exam
+            </p>
+          </div>
+        </div>
+
+        <!-- Status & Navigation Controls -->
+        <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
+          <!-- Sync Status Badge -->
+          <div id="sheet-status-badge"
+               class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-slate-900/75 border border-slate-500/50 text-slate-200">
+            <span id="sheet-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="sheet-status-text">Connecting...</span>
+          </div>
+
+          <!-- Student Check-In Tab -->
+          <button type="button"
+                  id="nav-btn-student"
+                  onclick="showStudentCheckIn()"
+                  class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/75 hover:bg-slate-800 text-slate-100 border border-slate-500/50 transition cursor-pointer">
+            📱 Student iPad
+          </button>
+
+          <!-- Password-Protected Teacher Live Board Button -->
+          <button type="button"
+                  id="nav-btn-teacher"
+                  onclick="requestTeacherBoard()"
+                  class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500/25 hover:bg-amber-500/40 text-amber-100 border border-amber-400/50 transition cursor-pointer">
+            🔒 Teacher Live Board
+          </button>
+
+          <!-- Sound Toggle -->
+          <button type="button"
+                  id="btn-sound-toggle"
+                  onclick="toggleSound()"
+                  title="Toggle Sound Effects"
+                  class="w-9 h-9 rounded-xl bg-slate-900/75 hover:bg-slate-800 border border-slate-500/50 text-slate-100 flex items-center justify-center text-sm transition cursor-pointer">
+            🔊
+          </button>
+
+          <!-- Motion Toggle -->
+          <button type="button"
+                  id="btn-motion-toggle"
+                  onclick="toggleMotion()"
+                  title="Toggle Image Motion"
+                  class="w-9 h-9 rounded-xl bg-slate-900/75 hover:bg-slate-800 border border-slate-500/50 text-amber-300 flex items-center justify-center text-sm transition cursor-pointer">
+            ✨
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Full-Screen Container (Edge-to-Edge for TV & iPad) -->
+    <main class="flex-1 w-full max-w-[1920px] mx-auto px-3 sm:px-5 lg:px-6 py-3 sm:py-4 flex flex-col min-h-0">
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: STUDENT iPAD CHECK-IN                             -->
+      <!-- ========================================================= -->
+      <section id="view-checkin" class="flex-1 flex items-center justify-center py-2 sm:py-4">
+        <div class="w-full max-w-2xl glass-panel rounded-3xl p-5 sm:p-8 border border-amber-300/35">
+          <div class="text-center mb-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-200 text-xs font-extrabold uppercase tracking-wider mb-3">
+              📱 Student Team Check-In
+            </div>
+            <h2 class="font-display font-black text-2xl sm:text-4xl text-white">
+              Join Your Group Station
+            </h2>
+            <p class="text-sm sm:text-base text-slate-200 mt-1.5">
+              Type your group members' English names and pick your group letter below.
+            </p>
+          </div>
+
+          <!-- Step 1: Member English Names -->
+          <div class="mb-5">
+            <label for="member-name-input" class="block text-xs sm:text-sm font-extrabold uppercase tracking-wide text-amber-200 mb-2">
+              Step 1 — Group Members' English Names
+            </label>
+            <div class="flex gap-2">
+              <input id="member-name-input"
+                     type="text"
+                     autocomplete="off"
+                     placeholder="e.g. Kevin, Chloe, Leo (press Enter or Add)"
+                     onkeydown="if(event.key==='Enter'){ event.preventDefault(); addMemberNameFromInput(); }"
+                     class="flex-1 rounded-xl bg-slate-950/75 border border-slate-500/60 focus:border-amber-400 focus:outline-none px-4 py-3 text-sm sm:text-base text-white placeholder-slate-400" />
+              <button type="button"
+                      onclick="addMemberNameFromInput()"
+                      class="px-4 sm:px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm sm:text-base transition cursor-pointer shrink-0">
+                + Add
+              </button>
+            </div>
+            <div id="checkin-members-list" class="flex flex-wrap gap-2 mt-3 min-h-[34px]"></div>
+          </div>
+
+          <!-- Step 2: Live-Locked Group Letter Dropdown -->
+          <div class="mb-6">
+            <div class="flex items-center justify-between mb-2">
+              <label for="checkin-group-select" class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-amber-200">
+                Step 2 — Choose Your Group Letter
+              </label>
+              <span id="checkin-availability-pill" class="text-xs font-bold text-emerald-300">
+                7/7 Groups Available
+              </span>
+            </div>
+            <select id="checkin-group-select"
+                    class="w-full rounded-xl bg-slate-950/80 border-2 border-slate-500/60 focus:border-amber-400 focus:outline-none px-4 py-3.5 text-sm sm:text-base font-bold text-white cursor-pointer">
+              <option value="">-- Select Your Group Letter (A–G) --</option>
+            </select>
+            <p class="text-xs text-slate-300 mt-1.5">
+              🔒 Once another iPad claims a group letter, it locks automatically for everyone else.
+            </p>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button type="button"
+                    id="btn-join-group"
+                    onclick="claimSelectedGroup()"
+                    class="flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-display font-black text-base sm:text-lg shadow-lg transition cursor-pointer">
+              🚀 Join Group &amp; Start Sequencing
+            </button>
+            <button type="button"
+                    onclick="openExamView('A')"
+                    class="py-3.5 px-5 rounded-2xl bg-indigo-500/30 hover:bg-indigo-500/45 border border-indigo-400/50 text-indigo-100 font-bold text-sm sm:text-base transition cursor-pointer">
+              📝 Chapter 2 Exam
+            </button>
+          </div>
+
+          <!-- Resume Banner if this iPad already claimed a group -->
+          <div id="checkin-resume-banner" class="hidden mt-5 p-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs sm:text-sm text-emerald-100 font-semibold">
+              ✅ This iPad is currently signed in as <strong id="resume-group-label" class="text-white">Group A</strong>.
+            </div>
+            <button type="button"
+                    onclick="resumeMyGroupWorkspace()"
+                    class="px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm cursor-pointer">
+              Resume Workspace →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: TEACHER LIVE BOARD (PASSWORD PROTECTED)           -->
+      <!-- ========================================================= -->
+      <section id="view-teacher" class="hidden w-full flex-1 flex-col gap-3.5 sm:gap-4 min-h-0">
+        <!-- Teacher Header & Action Bar -->
+        <div class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/25 border border-amber-400/50 flex items-center justify-center text-xl">
+              📊
+            </div>
+            <div>
+              <h2 class="font-display font-extrabold text-lg sm:text-xl xl:text-2xl text-white leading-tight">
+                Teacher Live Classroom Board
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-200/90">
+                Inspect &amp; check each group's sequence live • Scores save straight to Google Sheets
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button"
+                    onclick="openExamView('A')"
+                    class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-500/30 hover:bg-indigo-500/45 text-indigo-100 border border-indigo-400/50 transition cursor-pointer">
+              📝 Chapter 2 Exam
+            </button>
+            <button type="button"
+                    onclick="openSheetSetupModal()"
+                    class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-500/25 hover:bg-sky-500/40 text-sky-100 border border-sky-400/50 transition cursor-pointer">
+              ⚙️ Sheet Setup &amp; Link
+            </button>
+            <button type="button"
+                    onclick="manualRefreshSheet()"
+                    class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/80 hover:bg-slate-800 text-slate-100 border border-slate-500/60 transition cursor-pointer">
+              🔄 Refresh
+            </button>
+            <button type="button"
+                    onclick="confirmResetAllGroups()"
+                    class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-500/25 hover:bg-rose-500/40 text-rose-100 border border-rose-400/50 transition cursor-pointer">
+              🗑️ Reset All 7 Groups
+            </button>
+            <button type="button"
+                    onclick="lockTeacherMode()"
+                    class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500/25 hover:bg-amber-500/40 text-amber-100 border border-amber-400/50 transition cursor-pointer">
+              🔒 Lock
+            </button>
+          </div>
+        </div>
+
+        <!-- Full-Height Split Layout: Left 4x2 Group Tiles + Right Live Group Rankings -->
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch min-h-0">
+          <!-- LEFT: Full-Height 4x2 Group Boxes (A–G + Class Pulse) -->
+          <div class="lg:col-span-8 flex flex-col min-h-0">
+            <div id="teacher-groups-grid" class="flex-1 grid grid-cols-2 sm:grid-cols-4 lg:grid-rows-2 gap-3.5"></div>
+          </div>
+
+          <!-- RIGHT: Full-Height Live Group Rankings Leaderboard -->
+          <div class="lg:col-span-4 flex flex-col min-h-0">
+            <div class="glass-panel rounded-2xl p-4 xl:p-5 flex-1 flex flex-col border border-amber-400/35 min-h-0">
+              <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-500/40 shrink-0">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl">🏆</span>
+                  <div>
+                    <h3 class="font-display font-extrabold text-lg xl:text-xl text-white leading-tight">
+                      Live Group Rankings
+                    </h3>
+                    <p class="text-xs text-slate-200/85">Sorted by Score, then Fastest Time</p>
+                  </div>
+                </div>
+                <span id="rankings-checked-pill" class="px-3 py-1 rounded-full bg-amber-500/25 border border-amber-400/50 text-amber-100 text-xs font-extrabold">
+                  0/7 Checked
+                </span>
+              </div>
+
+              <div id="teacher-rankings-list" class="flex-1 grid grid-cols-1 lg:grid-rows-7 gap-2 min-h-0"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: DIRECT 10-BOX REARRANGEMENT WORKSPACE             -->
+      <!-- ========================================================= -->
+      <section id="view-workspace" class="hidden w-full flex-1 flex-col gap-3 min-h-0">
+        <!-- Workspace HUD -->
+        <div class="glass-panel rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+          <!-- Left: Group Identity + Back Button -->
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button type="button"
+                    id="ws-back-btn"
+                    onclick="exitWorkspace()"
+                    class="px-3 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-500/60 text-slate-100 font-bold text-xs sm:text-sm transition cursor-pointer shrink-0">
+              ← Back
+            </button>
+            <div id="ws-group-badge" class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-display font-black text-xl flex items-center justify-center shadow shrink-0">
+              A
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h2 id="ws-group-title" class="font-display font-extrabold text-base sm:text-lg text-white leading-tight truncate">
+                  Group A
+                </h2>
+                <span id="ws-mode-pill" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-500/25 border border-sky-400/45 text-sky-100">
+                  Student Mode
+                </span>
+              </div>
+              <p id="ws-members-label" class="text-xs text-slate-200/90 truncate">Members: —</p>
+            </div>
+          </div>
+
+          <!-- Center: Zoom View Switcher -->
+          <div class="flex items-center gap-1 bg-slate-950/75 p-1 rounded-xl border border-slate-600/50">
+            <button type="button"
+                    id="zoom-btn-all"
+                    onclick="setWorkspaceZoom('all')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-amber-400 text-slate-950">
+              All 10
+            </button>
+            <button type="button"
+                    id="zoom-btn-part1"
+                    onclick="setWorkspaceZoom('part1')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-200 hover:bg-slate-800">
+              1–5 Zoom
+            </button>
+            <button type="button"
+                    id="zoom-btn-part2"
+                    onclick="setWorkspaceZoom('part2')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-200 hover:bg-slate-800">
+              6–10 Zoom
+            </button>
+          </div>
+
+          <!-- Right: Timer + Student OR Teacher Action Buttons -->
+          <div class="flex items-center flex-wrap gap-2">
+            <div class="px-3 py-1.5 rounded-xl bg-slate-950/75 border border-slate-600/50 text-xs sm:text-sm font-mono font-bold text-slate-100">
+              ⏱️ <span id="ws-timer">00:00</span>
+            </div>
+
+            <!-- STUDENT-ONLY CONTROLS (Zero Check / Hint / Score buttons!) -->
+            <div id="ws-student-controls" class="flex items-center gap-2">
+              <button type="button"
+                      onclick="confirmStudentReshuffle()"
+                      class="px-3 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-500/60 text-slate-100 font-bold text-xs sm:text-sm transition cursor-pointer">
+                🔀 Shuffle
+              </button>
+              <button type="button"
+                      id="btn-submit-sequence"
+                      onclick="submitStudentSequence()"
+                      class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-display font-black text-xs sm:text-sm shadow-lg transition cursor-pointer">
+                📩 Submit Sequence
+              </button>
+            </div>
+
+            <!-- TEACHER-ONLY CONTROLS (Visible ONLY when unlocked with 123456trevor) -->
+            <div id="ws-teacher-controls" class="hidden items-center flex-wrap gap-2">
+              <div class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/45 text-emerald-100 font-display font-black text-sm">
+                Score: <span id="ws-teacher-score">--/10</span>
+              </div>
+              <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/75 border border-slate-600/50 text-slate-200 text-xs font-bold">
+                Checks: <span id="ws-teacher-attempts">0</span>
+              </div>
+              <button type="button"
+                      id="btn-teacher-check"
+                      onclick="checkSequenceAnimated()"
+                      class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-display font-black text-xs sm:text-sm shadow-lg transition cursor-pointer">
+                ✅ Check Answers
+              </button>
+              <button type="button"
+                      onclick="showTeacherHint()"
+                      class="px-3 py-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/50 text-sky-100 font-bold text-xs sm:text-sm transition cursor-pointer">
+                💡 Hint
+              </button>
+              <button type="button"
+                      onclick="openStoryTheater()"
+                      class="px-3 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-100 font-bold text-xs sm:text-sm transition cursor-pointer">
+                🎬 Theater
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Helper Instruction Strip -->
+        <div id="ws-status-banner" class="glass-panel rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-100 border border-slate-500/45 shrink-0">
+          <span id="ws-instruction-text">
+            👆 <strong>Tap any two boxes</strong> to swap them, use <strong>◀ ▶</strong> arrows, or tap <strong>#1–#10</strong> to jump straight to a slot.
+          </span>
+          <span id="ws-submitted-pill" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 font-bold">
+            ✅ Submitted to Teacher
+          </span>
+        </div>
+
+        <!-- Direct 10-Box Rearrangement Grid (Fills Full Screen Space) -->
+        <div id="sequence-grid" class="flex-1 grid grid-cols-2 sm:grid-cols-5 sm:grid-rows-2 gap-3 grid-all-10 min-h-0"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 4: CHAPTER 2 EXAM (PARTS A, B, C)                    -->
+      <!-- ========================================================= -->
+      <section id="view-exam" class="hidden w-full max-w-5xl mx-auto flex-1 flex-col gap-4 py-2">
+        <!-- Exam Top Bar -->
+        <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button"
+                    onclick="exitExamView()"
+                    class="px-3.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-500/60 text-slate-100 font-bold text-xs sm:text-sm transition cursor-pointer">
+              ← Back
+            </button>
+            <div>
+              <h2 class="font-display font-extrabold text-lg sm:text-xl text-white">
+                Chapter 2 Exam — "A Good Friend"
+              </h2>
+              <p id="exam-subtitle" class="text-xs sm:text-sm text-slate-200/85">
+                Answer all questions carefully across Parts A, B, and C.
+              </p>
+            </div>
+          </div>
+
+          <!-- Part Tabs -->
+          <div class="flex items-center gap-1.5 bg-slate-950/75 p-1 rounded-xl border border-slate-600/50">
+            <button type="button" id="exam-tab-A" onclick="openExamPart('A')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold cursor-pointer transition">Part A (10)</button>
+            <button type="button" id="exam-tab-B" onclick="openExamPart('B')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold cursor-pointer transition">Part B (5)</button>
+            <button type="button" id="exam-tab-C" onclick="openExamPart('C')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold cursor-pointer transition">Part C (5)</button>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="glass-panel rounded-3xl p-5 sm:p-7 flex-1 flex flex-col justify-between gap-5">
+          <div>
+            <!-- Question Header & Minimap -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-500/40">
+              <div class="flex items-center gap-2">
+                <span id="exam-part-badge" class="px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/50 text-indigo-100 text-xs font-extrabold">
+                  Part A • Multiple Choice
+                </span>
+                <span id="exam-q-counter" class="text-xs sm:text-sm font-bold text-slate-200">
+                  Question 1 of 10
+                </span>
+              </div>
+              <div id="exam-minimap" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Question Prompt -->
+            <h3 id="exam-q-prompt" class="font-display font-bold text-xl sm:text-2xl text-white leading-snug mb-5"></h3>
+
+            <!-- Answer Options -->
+            <div id="exam-options-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+            <!-- Teacher-Only Feedback Box -->
+            <div id="exam-teacher-feedback" class="hidden mt-4 p-3.5 rounded-xl border text-sm font-bold"></div>
+          </div>
+
+          <!-- Navigation & Teacher Grading Footer -->
+          <div class="pt-4 border-t border-slate-500/40 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button type="button"
+                      id="exam-prev-btn"
+                      onclick="navigateExam(-1)"
+                      class="px-4 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-500/60 text-slate-100 font-bold text-sm transition cursor-pointer">
+                ◀ Previous
+              </button>
+              <button type="button"
+                      id="exam-next-btn"
+                      onclick="navigateExam(1)"
+                      class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition cursor-pointer">
+                Next ▶
+              </button>
+              <button type="button"
+                      onclick="openExamSummaryModal()"
+                      class="px-4 py-2.5 rounded-xl bg-indigo-500/30 hover:bg-indigo-500/45 border border-indigo-400/50 text-indigo-100 font-bold text-sm transition cursor-pointer">
+                📋 Summary
+              </button>
+            </div>
+
+            <!-- Teacher-Only Exam Controls (Hidden from Students) -->
+            <div id="exam-teacher-controls" class="hidden items-center flex-wrap gap-2">
+              <span id="exam-teacher-score-badge" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-100 font-extrabold text-xs sm:text-sm">
+                Score: --/20
+              </span>
+              <button type="button"
+                      onclick="teacherCheckCurrentExamQuestion()"
+                      class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm cursor-pointer">
+                ✅ Check Q#
+              </button>
+              <button type="button"
+                      onclick="teacherCheckExamPart()"
+                      class="px-3.5 py-2 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-extrabold text-xs sm:text-sm cursor-pointer">
+                📊 Check Part
+              </button>
+              <button type="button"
+                      id="exam-reveal-btn"
+                      onclick="toggleExamAnswerKey()"
+                      class="px-3.5 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-100 font-bold text-xs sm:text-sm cursor-pointer">
+                🔑 Show Answer Key
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: TEACHER PASSWORD GATE (123456trevor)             -->
+  <!-- ========================================================= -->
+  <div id="modal-password" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md glass-panel rounded-3xl p-6 border border-amber-400/45">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display font-black text-xl text-white flex items-center gap-2">
+          🔒 Teacher Access Required
+        </h3>
+        <button type="button" onclick="closeModal('modal-password')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">✕</button>
+      </div>
+      <p class="text-sm text-slate-200 mb-4">
+        Enter the teacher password to open the Live Classroom Board, check group sequences, and view answer keys.
+      </p>
+      <input id="teacher-password-input"
+             type="password"
+             placeholder="Enter teacher password..."
+             onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitTeacherPassword(); }"
+             class="w-full rounded-xl bg-slate-950/85 border border-slate-500/70 focus:border-amber-400 focus:outline-none px-4 py-3 text-base text-white mb-2" />
+      <p id="teacher-password-error" class="hidden text-xs font-bold text-rose-300 mb-3">
+        ❌ Incorrect password. Please try again.
+      </p>
+      <div class="flex justify-end gap-2 mt-4">
+        <button type="button" onclick="closeModal('modal-password')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" onclick="submitTeacherPassword()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm cursor-pointer">
+          🔓 Unlock Board
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: GOOGLE SHEET SETUP & iPAD LINK                   -->
+  <!-- ========================================================= -->
+  <div id="modal-sheet-setup" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl glass-panel rounded-3xl p-6 border border-sky-400/45 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display font-black text-xl text-white">⚙️ Google Sheet Live Setup &amp; iPad Link</h3>
+        <button type="button" onclick="closeModal('modal-sheet-setup')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <p class="text-sm text-slate-200 mb-3">
+        Your Google Apps Script Web App URL is already embedded automatically. You can test, update, or copy a 1-tap iPad link below:
+      </p>
+
+      <label class="block text-xs font-extrabold uppercase text-sky-200 mb-1.5">Google Apps Script Web App URL</label>
+      <div class="flex flex-col sm:flex-row gap-2 mb-4">
+        <input id="sheet-url-input"
+               type="url"
+               placeholder="https://script.google.com/macros/s/.../exec"
+               class="flex-1 rounded-xl bg-slate-950/85 border border-slate-500/70 px-3.5 py-2.5 text-xs sm:text-sm text-white" />
+        <button type="button"
+                onclick="saveCustomSheetUrl()"
+                class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm cursor-pointer shrink-0">
+          ⚡ Connect Sheet
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button type="button"
+                onclick="copyStudentIpadLink()"
+                class="px-4 py-2.5 rounded-xl bg-sky-500/30 hover:bg-sky-500/45 border border-sky-400/50 text-sky-100 font-bold text-xs sm:text-sm cursor-pointer">
+          🔗 Copy 1-Tap Student iPad Link
+        </button>
+        <button type="button"
+                onclick="copyAppsScriptCode()"
+                class="px-4 py-2.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-100 font-bold text-xs sm:text-sm cursor-pointer">
+          📋 Copy Apps Script (Code.gs)
+        </button>
+      </div>
+
+      <div class="rounded-2xl bg-slate-950/75 border border-slate-700 p-3.5 text-xs text-slate-300 space-y-1">
+        <div><strong class="text-white">Active Endpoint:</strong> <span id="active-sheet-url-preview" class="break-all text-emerald-300"></span></div>
+        <div><strong class="text-white">How it works:</strong> All 7 iPads sync every 2.5 seconds. Group letters lock atomically on Google Sheets so no two teams can claim the same letter.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: STORY THEATER (TEACHER MODE)                     -->
+  <!-- ========================================================= -->
+  <div id="modal-theater" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl glass-panel rounded-3xl p-5 sm:p-6 border border-amber-400/50">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-display font-black text-xl text-white">🎬 Story Theater — Correct Order (1–10)</h3>
+        <button type="button" onclick="closeStoryTheater()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="rounded-2xl overflow-hidden bg-slate-950 border border-slate-700 mb-4 relative aspect-video">
+        <img id="theater-img" src="" alt="" class="w-full h-full object-cover" />
+        <span id="theater-badge" class="absolute top-3 left-3 px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-display font-black text-sm shadow">
+          Scene 1 / 10
+        </span>
+      </div>
+      <p id="theater-caption" class="font-display font-bold text-lg sm:text-2xl text-center text-white mb-5 min-h-[3.5rem] flex items-center justify-center"></p>
+      <div class="flex items-center justify-center gap-3">
+        <button type="button" onclick="stepTheater(-1)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm cursor-pointer">◀ Prev</button>
+        <button type="button" id="theater-play-btn" onclick="toggleTheaterAutoPlay()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm cursor-pointer">▶ Auto-Play</button>
+        <button type="button" onclick="stepTheater(1)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm cursor-pointer">Next ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: VICTORY MODAL (10/10 PERFECT SCORE)              -->
+  <!-- ========================================================= -->
+  <div id="modal-victory" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md glass-panel rounded-3xl p-6 text-center border-2 border-emerald-400/70">
+      <div class="text-6xl mb-2">🏆</div>
+      <h3 class="font-display font-black text-3xl text-emerald-300">PERFECT 10/10!</h3>
+      <p id="victory-subtitle" class="text-base text-slate-100 mt-2 font-semibold"></p>
+      <div class="mt-5 flex justify-center gap-3">
+        <button type="button" onclick="closeModal('modal-victory')" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm cursor-pointer">
+          Keep Viewing
+        </button>
+        <button type="button" onclick="closeModal('modal-victory'); exitWorkspace();" class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm cursor-pointer">
+          Back to Live Board
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 5: EXAM SUMMARY                                     -->
+  <!-- ========================================================= -->
+  <div id="modal-exam-summary" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl glass-panel rounded-3xl p-6 border border-indigo-400/50 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display font-black text-xl text-white">📋 Chapter 2 Exam Summary</h3>
+        <button type="button" onclick="closeModal('modal-exam-summary')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="exam-summary-body" class="space-y-4"></div>
+      <div class="mt-5 flex justify-end">
+        <button type="button" onclick="closeModal('modal-exam-summary')" class="px-5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-sm cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 6: GENERIC CONFIRMATION DIALOG (NO alert/confirm)   -->
+  <!-- ========================================================= -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md glass-panel rounded-3xl p-6 border border-rose-400/50">
+      <h3 id="confirm-title" class="font-display font-black text-xl text-white mb-2">Confirm Action</h3>
+      <p id="confirm-message" class="text-sm text-slate-200 mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-confirm')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" id="confirm-ok-btn" class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-sm cursor-pointer">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION JAVASCRIPT                                    -->
+  <!-- ========================================================= -->
+  <script>
+    "use strict";
+
+    // ===========================================================
+    // 1. CONFIGURATION & CONSTANTS
+    // ===========================================================
+    const EMBEDDED_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbyR49HUODbg3tv_3OTSJKZFcuOpWrtd1qqD5FJYqaeoou2-7uwe9VN6I9hNQnGcR9PbYA/exec";
+    const TEACHER_PASSWORD = "123456trevor";
+    const LOCAL_STORAGE_KEY = "faraway_ch2_live_state_v5";
+    const DEVICE_UID_KEY = "faraway_ch2_device_uid_v5";
+    const CUSTOM_SHEET_KEY = "faraway_ch2_custom_sheet_url_v5";
+    const POLL_INTERVAL_MS = 2500;
+
+    const GROUPS = [
+      { id: "A", name: "Group A", bgClass: "bg-amber-400" },
+      { id: "B", name: "Group B", bgClass: "bg-sky-400" },
+      { id: "C", name: "Group C", bgClass: "bg-emerald-400" },
+      { id: "D", name: "Group D", bgClass: "bg-pink-400" },
+      { id: "E", name: "Group E", bgClass: "bg-violet-400" },
+      { id: "F", name: "Group F", bgClass: "bg-cyan-400" },
+      { id: "G", name: "Group G", bgClass: "bg-lime-400" }
+    ];
+
+    // 10 Chronological Story Scenes for "A Faraway World" — Chapter 2: "A Good Friend"
+    const SCENES = [
+      {
+        id: 1,
+        img: "images/1.jpg",
+        text: "Marquat is shy and has only one real friend at school named Alex.",
+        palette: ["#1e3a8a", "#0f172a"],
+        icon: "🏫"
+      },
+      {
+        id: 2,
+        img: "images/2.jpg",
+        text: "Alex always sits with Marquat and talks to him kindly between classes.",
+        palette: ["#0f766e", "#0f172a"],
+        icon: "🤝"
+      },
+      {
+        id: 3,
+        img: "images/3.jpg",
+        text: "Unlike Alex, Marquat studies hard and gets very good marks in every subject.",
+        palette: ["#4338ca", "#111827"],
+        icon: "📚"
+      },
+      {
+        id: 4,
+        img: "images/4.jpg",
+        text: "Alex asks Marquat how many hours he studies, and Marquat stays quiet.",
+        palette: ["#7c2d12", "#1c1917"],
+        icon: "🤔"
+      },
+      {
+        id: 5,
+        img: "images/5.jpg",
+        text: "After school ends, Alex and Marquat walk home together through Bute Park.",
+        palette: ["#14532d", "#052e16"],
+        icon: "🌳"
+      },
+      {
+        id: 6,
+        img: "images/6.jpg",
+        text: "Along the path, Alex asks if Marquat wants to visit Nigeria, his parents' homeland.",
+        palette: ["#065f46", "#0f172a"],
+        icon: "🌍"
+      },
+      {
+        id: 7,
+        img: "images/7.jpg",
+        text: "Marquat explains that he was born in Cardiff and has never seen Nigeria yet.",
+        palette: ["#1d4ed8", "#0f172a"],
+        icon: "🗺️"
+      },
+      {
+        id: 8,
+        img: "images/8.jpg",
+        text: "When they reach Marquat's house, Alex suddenly stops outside and looks very sad.",
+        palette: ["#4c1d95", "#0f172a"],
+        icon: "🏠"
+      },
+      {
+        id: 9,
+        img: "images/9.jpg",
+        text: "Marquat notices his friend's worried face and gently asks, 'What's wrong?'",
+        palette: ["#9a3412", "#0f172a"],
+        icon: "💬"
+      },
+      {
+        id: 10,
+        img: "images/10.jpg",
+        text: "Alex opens up to Marquat, proving how much they trust each other as true friends.",
+        palette: ["#0e7490", "#0f172a"],
+        icon: "✨"
+      }
+    ];
+
+    // Chapter 2 Exam Data (Parts A, B, C)
+    const EXAM_DATA = {
+      A: {
+        title: "Part A • Multiple Choice",
+        items: [
+          {
+            q: "Who is Marquat's only good friend at school in Chapter 2?",
+            options: ["Alex", "David", "Liam", "Mr. Jones"],
+            answer: "Alex"
+          },
+          {
+            q: "In which city does Marquat live with his family?",
+            options: ["Cardiff", "London", "Dublin", "Manchester"],
+            answer: "Cardiff"
+          },
+          {
+            q: "Where are Marquat's parents originally from?",
+            options: ["Nigeria", "Kenya", "Jamaica", "Ghana"],
+            answer: "Nigeria"
+          },
+          {
+            q: "Which park do Alex and Marquat walk through on their way home?",
+            options: ["Bute Park", "Hyde Park", "Green Park", "Central Park"],
+            answer: "Bute Park"
+          },
+          {
+            q: "How does Marquat perform in his school studies?",
+            options: ["He is very intelligent and gets top marks", "He skips classes often", "He fails every test", "He only likes sports"],
+            answer: "He is very intelligent and gets top marks"
+          },
+          {
+            q: "Why doesn't Marquat answer when asked how much he studies?",
+            options: ["He doesn't really know how much time he spends studying", "He is angry at Alex", "He forgot his books", "He is listening to music"],
+            answer: "He doesn't really know how much time he spends studying"
+          },
+          {
+            q: "How is Alex different from Marquat at school?",
+            options: ["Alex isn't as good at schoolwork as Marquat", "Alex never talks to anyone", "Alex is the oldest student", "Alex moved from Nigeria too"],
+            answer: "Alex isn't as good at schoolwork as Marquat"
+          },
+          {
+            q: "What does Alex ask Marquat about Nigeria?",
+            options: ["If he wants to visit his parents' country at least once", "If he wants to move there tomorrow", "If he speaks ten languages", "If he plays rugby there"],
+            answer: "If he wants to visit his parents' country at least once"
+          },
+          {
+            q: "Where does Alex stop and look very sad?",
+            options: ["Outside Marquat's house", "Inside the school cafeteria", "At the bus station", "In the library"],
+            answer: "Outside Marquat's house"
+          },
+          {
+            q: "What does Marquat immediately ask when he sees Alex looking sad?",
+            options: ["'What's wrong?'", "'Why are you late?'", "'Where is your homework?'", "'Can we go back to school?'"],
+            answer: "'What's wrong?'"
+          }
+        ]
+      },
+      B: {
+        title: "Part B • True or False",
+        items: [
+          { q: "Marquat has lots of close friends at his new school.", options: ["True", "False"], answer: "False" },
+          { q: "Alex and Marquat walk home together through Bute Park.", options: ["True", "False"], answer: "True" },
+          { q: "Marquat was born in Cardiff, Wales.", options: ["True", "False"], answer: "True" },
+          { q: "Alex looks happy and excited when he stops outside Marquat's house.", options: ["True", "False"], answer: "False" },
+          { q: "Marquat cares about Alex and asks what is troubling him.", options: ["True", "False"], answer: "True" }
+        ]
+      },
+      C: {
+        title: "Part C • Vocabulary & Story Matching",
+        items: [
+          { q: "A quiet person who feels nervous talking to new people is ____.", options: ["shy", "noisy", "rude", "careless"], answer: "shy" },
+          { q: "A place with trees and paths where friends can walk is a ____.", options: ["park", "stadium", "factory", "airport"], answer: "park" },
+          { q: "Someone who stands by you and listens when you are upset is a ____.", options: ["good friend", "stranger", "bully", "referee"], answer: "good friend" },
+          { q: "The country where your parents grew up is your family's ____.", options: ["homeland", "classroom", "weekend", "playground"], answer: "homeland" },
+          { q: "To feel unhappy or worried about a problem is to feel ____.", options: ["sad", "proud", "bored", "sleepy"], answer: "sad" }
+        ]
+      }
+    };
+
+    // ===========================================================
+    // 2. STATE MANAGEMENT
+    // ===========================================================
+    function getOrCreateDeviceUid() {
+      try {
+        let uid = localStorage.getItem(DEVICE_UID_KEY);
+        if (!uid) {
+          uid = "ipad_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
+          localStorage.setItem(DEVICE_UID_KEY, uid);
+        }
+        return uid;
+      } catch (e) {
+        return "ipad_" + Math.random().toString(36).slice(2, 10);
+      }
+    }
+
+    function makeShuffledOrder() {
+      const arr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      // Guarantee not already solved
+      if (arr.every((v, idx) => v === idx + 1)) {
+        const t = arr[0]; arr[0] = arr[1]; arr[1] = t;
+      }
+      return arr;
+    }
+
+    function createDefaultGroupData() {
+      return {
+        claimed: false,
+        claimedByUid: null,
+        members: [],
+        submitted: false,
+        lastScore: null,
+        bestScore: null,
+        attempts: 0,
+        elapsedSeconds: 0,
+        completed: false,
+        order: makeShuffledOrder(),
+        examAnswers: {
+          A: Array(10).fill(""),
+          B: Array(5).fill(""),
+          C: Array(5).fill("")
+        },
+        updatedAt: 0
+      };
+    }
+
+    const appState = {
+      myUid: getOrCreateDeviceUid(),
+      myClaimedGroupId: null,
+      teacherUnlocked: false,
+      activeView: "checkin", // checkin | teacher | workspace | exam
+      previousViewBeforeExam: "checkin",
+      activeGroupId: null,
+      workspaceZoom: "all", // all | part1 | part2
+      selectedBoxIdx: null,
+      slotPickerIdx: null,
+      hintBoxIdx: null,
+      checkStamps: {}, // idx -> 'correct' | 'wrong'
+      isCheckingAnimation: false,
+      soundEnabled: true,
+      motionEnabled: true,
+      draftMembers: [],
+      groups: {},
+      exam: {
+        part: "A",
+        index: 0,
+        revealKey: false,
+        checkedPart: { A: false, B: false, C: false },
+        localAnswers: {
+          A: Array(10).fill(""),
+          B: Array(5).fill(""),
+          C: Array(5).fill("")
+        }
+      },
+      theater: {
+        index: 0,
+        timer: null
+      }
+    };
+
+    GROUPS.forEach((g) => {
+      appState.groups[g.id] = createDefaultGroupData();
+    });
+
+    // Sync control state (prevents score race conditions!)
+    let sheetApiUrl = "";
+    let sheetConnected = false;
+    let pollTimer = null;
+    let studentAutosaveTimer = null;
+    let workspaceClockTimer = null;
+    let pollGeneration = 0;
+    let activePostCount = 0;
+    const pendingTeacherScores = {}; // gid -> { lastScore, bestScore, attempts, completed, expiresAt }
+
+    // ===========================================================
+    // 3. SOUND ENGINE (Tone.js)
+    // ===========================================================
+    let synth = null;
+    function playTone(notes, dur = "16n", spacing = 0.08) {
+      if (!appState.soundEnabled || typeof Tone === "undefined") return;
+      try {
+        if (Tone.context.state !== "running") {
+          Tone.start();
+        }
+        if (!synth) {
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: "triangle" },
+            envelope: { attack: 0.01, decay: 0.14, sustain: 0.05, release: 0.2 }
+          }).toDestination();
+          synth.volume.value = -10;
+        }
+        const now = Tone.now();
+        notes.forEach((n, i) => {
+          synth.triggerAttackRelease(n, dur, now + i * spacing);
+        });
+      } catch (e) {
+        // Ignore audio errors on locked devices
+      }
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      const btn = document.getElementById("btn-sound-toggle");
+      if (btn) btn.textContent = appState.soundEnabled ? "🔊" : "🔇";
+      if (appState.soundEnabled) playTone(["C5", "E5"], "16n", 0.06);
+    }
+
+    function toggleMotion() {
+      appState.motionEnabled = !appState.motionEnabled;
+      document.body.classList.toggle("motion-on", appState.motionEnabled);
+      const btn = document.getElementById("btn-motion-toggle");
+      if (btn) {
+        btn.classList.toggle("text-amber-300", appState.motionEnabled);
+        btn.classList.toggle("text-slate-500", !appState.motionEnabled);
+      }
+      showToast(appState.motionEnabled ? "✨ Moving scene images enabled" : "⏸️ Scene image motion paused", "info");
+    }
+
+    // ===========================================================
+    // 4. UTILITIES & FALLBACK SVG SCENES
+    // ===========================================================
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatTime(totalSeconds) {
+      const s = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+      const mm = String(Math.floor(s / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
+    function getSceneById(id) {
+      return SCENES.find((s) => s.id === Number(id)) || SCENES[0];
+    }
+
+    function buildSceneFallbackSvg(scene) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220">
+          <defs>
+            <linearGradient id="g${scene.id}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${scene.palette[0]}"/>
+              <stop offset="100%" stop-color="${scene.palette[1]}"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="220" fill="url(#g${scene.id})"/>
+          <circle cx="330" cy="45" r="55" fill="rgba(255,255,255,0.08)"/>
+          <circle cx="70" cy="180" r="70" fill="rgba(251,191,36,0.08)"/>
+          <text x="200" y="122" text-anchor="middle" font-size="68">${scene.icon}</text>
+          <text x="200" y="185" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-family="sans-serif" font-size="16" font-weight="700">Chapter 2 • A Good Friend</text>
+        </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function handleSceneImgError(imgEl, sceneId) {
+      if (!imgEl || imgEl.dataset.fallbackApplied === "1") return;
+      imgEl.dataset.fallbackApplied = "1";
+      const scene = getSceneById(sceneId);
+      imgEl.src = buildSceneFallbackSvg(scene);
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const el = document.createElement("div");
+      const palette = {
+        success: "bg-emerald-500 text-slate-950 border border-emerald-300",
+        error: "bg-rose-500 text-white border border-rose-300",
+        warn: "bg-amber-400 text-slate-950 border border-amber-200",
+        info: "bg-slate-900/95 text-white border border-slate-500/70"
+      };
+      el.className = `toast-pill ${palette[type] || palette.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s ease";
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
+    }
+
+    let pendingConfirmAction = null;
+    function showConfirmDialog(title, message, okLabel, onConfirm) {
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-message").textContent = message;
+      const okBtn = document.getElementById("confirm-ok-btn");
+      okBtn.textContent = okLabel || "Confirm";
+      pendingConfirmAction = onConfirm;
+      okBtn.onclick = () => {
+        closeModal("modal-confirm");
+        if (typeof pendingConfirmAction === "function") {
+          pendingConfirmAction();
+        }
+      };
+      openModal("modal-confirm");
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("📋 Copied to clipboard!", "success");
+      } catch (e) {
+        showToast("Could not auto-copy. Please copy manually.", "warn");
+      }
+      ta.remove();
+    }
+
+    function launchConfetti() {
+      const colors = ["#fbbf24", "#34d399", "#38bdf8", "#f472b6", "#a78bfa", "#ffffff"];
+      for (let i = 0; i < 65; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.width = 7 + Math.random() * 8 + "px";
+        piece.style.height = 7 + Math.random() * 10 + "px";
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+        piece.style.animationDelay = Math.random() * 0.65 + "s";
+        piece.style.animationDuration = 2.2 + Math.random() * 1.4 + "s";
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4200);
+      }
+    }
+
+    // ===========================================================
+    // 5. LOCAL PERSISTENCE & GOOGLE SHEETS LIVE SYNC
+    // ===========================================================
+    function savePersistedState() {
+      try {
+        const snapshot = {
+          myClaimedGroupId: appState.myClaimedGroupId,
+          draftMembers: appState.draftMembers,
+          groups: appState.groups,
+          examLocalAnswers: appState.exam.localAnswers
+        };
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(snapshot));
+      } catch (e) {
+        // Ignore storage quota issues
+      }
+    }
+
+    function loadPersistedState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.myClaimedGroupId && GROUPS.some((g) => g.id === parsed.myClaimedGroupId)) {
+          appState.myClaimedGroupId = parsed.myClaimedGroupId;
+        }
+        if (Array.isArray(parsed.draftMembers)) {
+          appState.draftMembers = parsed.draftMembers.filter(Boolean);
+        }
+        if (parsed.groups && typeof parsed.groups === "object") {
+          GROUPS.forEach((g) => {
+            if (parsed.groups[g.id]) {
+              appState.groups[g.id] = Object.assign(createDefaultGroupData(), parsed.groups[g.id]);
+            }
+          });
+        }
+        if (parsed.examLocalAnswers && typeof parsed.examLocalAnswers === "object") {
+          ["A", "B", "C"].forEach((p) => {
+            if (Array.isArray(parsed.examLocalAnswers[p])) {
+              appState.exam.localAnswers[p] = parsed.examLocalAnswers[p];
+            }
+          });
+        }
+      } catch (e) {
+        // Fallback to clean defaults
+      }
+    }
+
+    function resolveSheetApiUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const paramUrl = (params.get("sheet") || "").trim();
+        if (paramUrl && paramUrl.startsWith("https://script.google.com/")) {
+          localStorage.setItem(CUSTOM_SHEET_KEY, paramUrl);
+          return paramUrl;
+        }
+        const savedUrl = (localStorage.getItem(CUSTOM_SHEET_KEY) || "").trim();
+        if (savedUrl && savedUrl.startsWith("https://script.google.com/")) {
+          return savedUrl;
+        }
+      } catch (e) {
+        // Ignore
+      }
+      return EMBEDDED_SHEET_API_URL.trim();
+    }
+
+    function updateSheetStatusBadge(mode, text) {
+      const badge = document.getElementById("sheet-status-badge");
+      const dot = document.getElementById("sheet-status-dot");
+      const label = document.getElementById("sheet-status-text");
+      if (!badge || !dot || !label) return;
+
+      if (mode === "live") {
+        badge.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-emerald-500/20 border border-emerald-400/50 text-emerald-100";
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        label.textContent = text || "Google Sheet LIVE";
+      } else if (mode === "syncing") {
+        badge.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-amber-500/20 border border-amber-400/50 text-amber-100";
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+        label.textContent = text || "Syncing...";
+      } else {
+        badge.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-slate-900/80 border border-slate-500/50 text-slate-200";
+        dot.className = "w-2 h-2 rounded-full bg-sky-400";
+        label.textContent = text || "Local Sync Mode";
+      }
+    }
+
+    function mergeRemoteGroups(remoteGroups, fromPostResponse = false) {
+      if (!remoteGroups || typeof remoteGroups !== "object") return;
+      const now = Date.now();
+
+      GROUPS.forEach((g) => {
+        const remote = remoteGroups[g.id];
+        if (!remote) return;
+
+        const current = appState.groups[g.id] || createDefaultGroupData();
+        const isEditingThisAsStudent =
+          !appState.teacherUnlocked &&
+          appState.activeView === "workspace" &&
+          appState.activeGroupId === g.id &&
+          !fromPostResponse;
+
+        const isCheckingThisGroup =
+          appState.isCheckingAnimation && appState.activeGroupId === g.id;
+
+        const merged = Object.assign(createDefaultGroupData(), remote);
+
+        // Preserve local student order & timer if actively arranging (unless teacher unlocked/reset them!)
+        if (isEditingThisAsStudent && remote.claimed && remote.claimedByUid === appState.myUid) {
+          merged.order = current.order;
+          merged.elapsedSeconds = Math.max(current.elapsedSeconds || 0, Number(remote.elapsedSeconds || 0));
+          merged.submitted = current.submitted || Boolean(remote.submitted);
+        }
+
+        // Never overwrite scores during teacher check animation or pending save window
+        const pending = pendingTeacherScores[g.id];
+        if (isCheckingThisGroup) {
+          merged.lastScore = current.lastScore;
+          merged.bestScore = current.bestScore;
+          merged.attempts = current.attempts;
+          merged.completed = current.completed;
+        } else if (pending && now < pending.expiresAt) {
+          // If Google Sheet confirms the saved score & attempts, clear pending lock
+          if (
+            remote.lastScore === pending.lastScore &&
+            Number(remote.attempts || 0) >= pending.attempts
+          ) {
+            delete pendingTeacherScores[g.id];
+          } else {
+            merged.lastScore = pending.lastScore;
+            merged.bestScore = pending.bestScore;
+            merged.attempts = pending.attempts;
+            merged.completed = pending.completed;
+          }
+        }
+
+        appState.groups[g.id] = merged;
+      });
+
+      // If teacher reset/unlocked this student's group, kick them back to Check-In cleanly
+      if (appState.myClaimedGroupId) {
+        const mine = appState.groups[appState.myClaimedGroupId];
+        if (!mine || !mine.claimed || (mine.claimedByUid && mine.claimedByUid !== appState.myUid)) {
+          appState.myClaimedGroupId = null;
+          if (!appState.teacherUnlocked && appState.activeView === "workspace") {
+            showToast("🔄 Your station was reset by the teacher. Please check in again.", "warn");
+            showStudentCheckIn();
+          }
+        }
+      }
+
+      savePersistedState();
+      refreshActiveViewUI();
+    }
+
+    async function syncFromGoogleSheet(isManual = false) {
+      if (!sheetApiUrl) {
+        updateSheetStatusBadge("local", "Local Sync Mode");
+        return;
+      }
+      if (activePostCount > 0 || appState.isCheckingAnimation) {
+        return;
+      }
+      const myGen = pollGeneration;
+      if (isManual) updateSheetStatusBadge("syncing", "Refreshing...");
+
+      try {
+        const sep = sheetApiUrl.includes("?") ? "&" : "?";
+        const resp = await fetch(`${sheetApiUrl}${sep}t=${Date.now()}`, {
+          method: "GET",
+          redirect: "follow"
+        });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const data = await resp.json();
+
+        // Discard stale GET if a POST occurred while this GET was in flight
+        if (myGen !== pollGeneration || activePostCount > 0 || appState.isCheckingAnimation) {
+          return;
+        }
+
+        if (data && data.ok && data.groups) {
+          sheetConnected = true;
+          updateSheetStatusBadge("live", "Google Sheet LIVE");
+          mergeRemoteGroups(data.groups, false);
+          if (isManual) showToast("✅ Synced with Google Sheets!", "success");
+        }
+      } catch (err) {
+        if (!sheetConnected) {
+          updateSheetStatusBadge("local", "Local Sync Mode");
+        }
+        if (isManual) {
+          showToast("⚠️ Could not reach Google Sheet right now (using local sync).", "warn");
+        }
+      }
+    }
+
+    async function postToGoogleSheet(payload, retries = 1) {
+      if (!sheetApiUrl) return null;
+      pollGeneration++;
+      activePostCount++;
+      try {
+        const resp = await fetch(sheetApiUrl, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const data = await resp.json();
+        sheetConnected = true;
+        updateSheetStatusBadge("live", "Google Sheet LIVE");
+        if (data && data.groups) {
+          mergeRemoteGroups(data.groups, true);
+        }
+        return data;
+      } catch (err) {
+        if (retries > 0) {
+          activePostCount--;
+          await new Promise((r) => setTimeout(r, 600));
+          return postToGoogleSheet(payload, retries - 1);
+        }
+        return null;
+      } finally {
+        activePostCount = Math.max(0, activePostCount - 1);
+      }
+    }
+
+    // Push ONLY safe student fields (never overwriting teacher-checked scores!)
+    function pushStudentGroupUpdate(gid) {
+      const d = appState.groups[gid];
+      if (!d) return;
+      savePersistedState();
+      if (!sheetApiUrl) return;
+      postToGoogleSheet({
+        action: "update",
+        groupId: gid,
+        data: {
+          claimed: d.claimed,
+          claimedByUid: d.claimedByUid,
+          members: d.members,
+          submitted: d.submitted,
+          elapsedSeconds: d.elapsedSeconds,
+          order: d.order,
+          examAnswers: d.examAnswers
+        }
+      });
+    }
+
+    // Push Teacher-Checked Score safely with protection lock & retry
+    async function pushTeacherScoreUpdate(gid) {
+      const d = appState.groups[gid];
+      if (!d) return;
+      pendingTeacherScores[gid] = {
+        lastScore: d.lastScore,
+        bestScore: d.bestScore,
+        attempts: d.attempts,
+        completed: d.completed,
+        expiresAt: Date.now() + 18000
+      };
+      savePersistedState();
+      if (!sheetApiUrl) return;
+
+      const res = await postToGoogleSheet({
+        action: "update",
+        groupId: gid,
+        data: {
+          lastScore: d.lastScore,
+          bestScore: d.bestScore,
+          attempts: d.attempts,
+          completed: d.completed,
+          order: d.order
+        }
+      }, 2);
+
+      if (res && res.ok) {
+        delete pendingTeacherScores[gid];
+      }
+    }
+
+    function manualRefreshSheet() {
+      syncFromGoogleSheet(true);
+    }
+
+    // ===========================================================
+    // 6. VIEW SWITCHING & NAVIGATION
+    // ===========================================================
+    function setActiveView(viewName) {
+      appState.activeView = viewName;
+      ["checkin", "teacher", "workspace", "exam"].forEach((v) => {
+        const el = document.getElementById("view-" + v);
+        if (!el) return;
+        if (v === viewName) {
+          el.classList.remove("hidden");
+          el.classList.add("flex");
+        } else {
+          el.classList.add("hidden");
+          el.classList.remove("flex");
+        }
+      });
+
+      // Highlight top nav buttons
+      const navStudent = document.getElementById("nav-btn-student");
+      const navTeacher = document.getElementById("nav-btn-teacher");
+      if (navStudent) {
+        navStudent.classList.toggle("ring-2", viewName === "checkin");
+        navStudent.classList.toggle("ring-emerald-400", viewName === "checkin");
+      }
+      if (navTeacher) {
+        navTeacher.textContent = appState.teacherUnlocked ? "📊 Teacher Live Board" : "🔒 Teacher Live Board";
+        navTeacher.classList.toggle("ring-2", viewName === "teacher");
+        navTeacher.classList.toggle("ring-amber-300", viewName === "teacher");
+      }
+
+      manageWorkspaceTimers();
+      refreshActiveViewUI();
+    }
+
+    function refreshActiveViewUI() {
+      if (appState.activeView === "checkin") {
+        renderCheckInView();
+      } else if (appState.activeView === "teacher") {
+        renderTeacherBoard();
+      } else if (appState.activeView === "workspace") {
+        renderWorkspace();
+      } else if (appState.activeView === "exam") {
+        renderExamView();
+      }
+    }
+
+    function showStudentCheckIn() {
+      setActiveView("checkin");
+    }
+
+    // ===========================================================
+    // 7. PASSWORD-PROTECTED TEACHER ACCESS (123456trevor)
+    // ===========================================================
+    function requestTeacherBoard() {
+      if (appState.teacherUnlocked) {
+        setActiveView("teacher");
+        return;
+      }
+      const input = document.getElementById("teacher-password-input");
+      const errEl = document.getElementById("teacher-password-error");
+      if (input) input.value = "";
+      if (errEl) errEl.classList.add("hidden");
+      openModal("modal-password");
+      setTimeout(() => { if (input) input.focus(); }, 80);
+    }
+
+    function submitTeacherPassword() {
+      const input = document.getElementById("teacher-password-input");
+      const errEl = document.getElementById("teacher-password-error");
+      const val = (input ? input.value : "").trim();
+      if (val === TEACHER_PASSWORD) {
+        appState.teacherUnlocked = true;
+        closeModal("modal-password");
+        playTone(["E5", "G5", "C6"], "16n", 0.07);
+        showToast("🔓 Teacher Live Board unlocked!", "success");
+        setActiveView("teacher");
+        syncFromGoogleSheet(false);
+      } else {
+        if (errEl) errEl.classList.remove("hidden");
+        playTone(["C3", "B2"], "16n", 0.08);
+      }
+    }
+
+    function lockTeacherMode() {
+      appState.teacherUnlocked = false;
+      appState.exam.revealKey = false;
+      showToast("🔒 Teacher Live Board locked.", "info");
+      setActiveView("checkin");
+    }
+
+    // ===========================================================
+    // 8. STUDENT iPAD CHECK-IN (LIVE-LOCKED GROUP DROPDOWN)
+    // ===========================================================
+    function addMemberNameFromInput() {
+      const input = document.getElementById("member-name-input");
+      if (!input) return;
+      const raw = input.value.trim();
+      if (!raw) return;
+      const parts = raw.split(/[,;/\n]+/).map((s) => s.trim()).filter(Boolean);
+      parts.forEach((name) => {
+        if (!appState.draftMembers.some((m) => m.toLowerCase() === name.toLowerCase())) {
+          appState.draftMembers.push(name);
+        }
+      });
+      input.value = "";
+      savePersistedState();
+      renderDraftMembers();
+      playTone(["G5"], "32n");
+    }
+
+    function removeDraftMember(idx) {
+      appState.draftMembers.splice(idx, 1);
+      savePersistedState();
+      renderDraftMembers();
+    }
+
+    function renderDraftMembers() {
+      const container = document.getElementById("checkin-members-list");
+      if (!container) return;
+      if (appState.draftMembers.length === 0) {
+        container.innerHTML = `<span class="text-xs text-slate-400 italic">No names added yet — type names above and press Enter or + Add.</span>`;
+        return;
+      }
+      container.innerHTML = appState.draftMembers.map((name, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-100 text-xs sm:text-sm font-bold">
+          👤 ${escapeHtml(name)}
+          <button type="button" onclick="removeDraftMember(${idx})" class="ml-1 text-amber-200 hover:text-white font-black cursor-pointer">×</button>
+        </span>
+      `).join("");
+    }
+
+    function renderCheckInView() {
+      renderDraftMembers();
+
+      const select = document.getElementById("checkin-group-select");
+      const availPill = document.getElementById("checkin-availability-pill");
+      const resumeBanner = document.getElementById("checkin-resume-banner");
+      const resumeLabel = document.getElementById("resume-group-label");
+      if (!select) return;
+
+      const prevSelected = select.value;
+      let openCount = 0;
+
+      const optionsHtml = [`<option value="">-- Select Your Group Letter (A–G) --</option>`];
+      GROUPS.forEach((g) => {
+        const d = appState.groups[g.id];
+        const takenByOther = d.claimed && d.claimedByUid && d.claimedByUid !== appState.myUid;
+        const isMine = d.claimed && d.claimedByUid === appState.myUid;
+
+        if (!d.claimed) openCount++;
+
+        if (takenByOther) {
+          const who = d.members.length ? d.members.join(", ") : "Another iPad";
+          optionsHtml.push(
+            `<option value="${g.id}" disabled>🔒 ${g.name} — Taken (${escapeHtml(who)}) [Unavailable]</option>`
+          );
+        } else if (isMine) {
+          optionsHtml.push(
+            `<option value="${g.id}">✅ ${g.name} — Your Current Station</option>`
+          );
+        } else {
+          optionsHtml.push(
+            `<option value="${g.id}">🟢 ${g.name} — Available</option>`
+          );
+        }
+      });
+
+      select.innerHTML = optionsHtml.join("");
+      if (prevSelected && !select.querySelector(`option[value="${prevSelected}"]`)?.disabled) {
+        select.value = prevSelected;
+      }
+
+      if (availPill) {
+        availPill.textContent = `${openCount}/7 Groups Available`;
+      }
+
+      if (resumeBanner && resumeLabel) {
+        const mine = appState.myClaimedGroupId ? appState.groups[appState.myClaimedGroupId] : null;
+        if (mine && mine.claimed && mine.claimedByUid === appState.myUid) {
+          resumeBanner.classList.remove("hidden");
+          resumeLabel.textContent = `Group ${appState.myClaimedGroupId} (${mine.members.join(", ")})`;
+        } else {
+          resumeBanner.classList.add("hidden");
+        }
+      }
+    }
+
+    async function claimSelectedGroup() {
+      // Absorb any un-added text in the name input
+      addMemberNameFromInput();
+
+      if (appState.draftMembers.length === 0) {
+        showToast("⚠️ Please enter at least one English member name first!", "warn");
+        document.getElementById("member-name-input")?.focus();
+        return;
+      }
+
+      const select = document.getElementById("checkin-group-select");
+      const gid = select ? select.value : "";
+      if (!gid) {
+        showToast("⚠️ Please choose an available Group Letter (A–G).", "warn");
+        return;
+      }
+
+      const existing = appState.groups[gid];
+      if (existing.claimed && existing.claimedByUid && existing.claimedByUid !== appState.myUid) {
+        showToast(`🔒 Group ${gid} was just claimed by another iPad! Pick another letter.`, "error");
+        renderCheckInView();
+        return;
+      }
+
+      const btn = document.getElementById("btn-join-group");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "🔒 Locking Group " + gid + "...";
+      }
+
+      const prevGroupId = appState.myClaimedGroupId && appState.myClaimedGroupId !== gid
+        ? appState.myClaimedGroupId
+        : null;
+
+      // Attempt atomic lock on Google Sheet
+      if (sheetApiUrl) {
+        const res = await postToGoogleSheet({
+          action: "claim",
+          groupId: gid,
+          uid: appState.myUid,
+          releasePreviousGroupId: prevGroupId,
+          data: {
+            members: appState.draftMembers.slice(),
+            order: existing.claimed && existing.claimedByUid === appState.myUid
+              ? existing.order
+              : makeShuffledOrder()
+          }
+        });
+
+        if (res && res.ok === false && res.error === "ALREADY_TAKEN") {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "🚀 Join Group & Start Sequencing";
+          }
+          showToast(`🔒 Group ${gid} was just taken by ${(res.takenBy || []).join(", ") || "another iPad"}!`, "error");
+          renderCheckInView();
+          return;
+        }
+      }
+
+      // Release old local group if switching
+      if (prevGroupId && appState.groups[prevGroupId]?.claimedByUid === appState.myUid) {
+        appState.groups[prevGroupId] = createDefaultGroupData();
+      }
+
+      const d = appState.groups[gid];
+      d.claimed = true;
+      d.claimedByUid = appState.myUid;
+      d.members = appState.draftMembers.slice();
+      appState.myClaimedGroupId = gid;
+      appState.activeGroupId = gid;
+      appState.selectedBoxIdx = null;
+      appState.slotPickerIdx = null;
+      appState.checkStamps = {};
+      savePersistedState();
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "🚀 Join Group & Start Sequencing";
+      }
+
+      playTone(["C5", "E5", "G5"], "16n", 0.07);
+      showToast(`✅ Checked in as Group ${gid}!`, "success");
+      setActiveView("workspace");
+    }
+
+    function resumeMyGroupWorkspace() {
+      if (!appState.myClaimedGroupId) return;
+      appState.activeGroupId = appState.myClaimedGroupId;
+      appState.selectedBoxIdx = null;
+      appState.slotPickerIdx = null;
+      appState.checkStamps = {};
+      setActiveView("workspace");
+    }
+
+    // ===========================================================
+    // 9. TEACHER LIVE CLASSROOM BOARD (FULL-SCREEN TV LAYOUT)
+    // ===========================================================
+    function getScoreStyle(score) {
+      if (score === null || score === undefined) {
+        return {
+          text: "--/10",
+          box: "bg-slate-950/65 border-slate-600/60 text-slate-400",
+          bar: "bg-slate-600"
+        };
+      }
+      if (score >= 10) {
+        return {
+          text: "10/10",
+          box: "bg-emerald-500/25 border-emerald-400 text-emerald-200 shadow-lg shadow-emerald-500/20",
+          bar: "bg-gradient-to-r from-emerald-400 to-teal-300"
+        };
+      }
+      if (score >= 6) {
+        return {
+          text: `${score}/10`,
+          box: "bg-amber-500/25 border-amber-400 text-amber-200 shadow-lg shadow-amber-500/15",
+          bar: "bg-gradient-to-r from-amber-400 to-yellow-300"
+        };
+      }
+      return {
+        text: `${score}/10`,
+        box: "bg-rose-500/25 border-rose-400 text-rose-200 shadow-lg shadow-rose-500/15",
+        bar: "bg-gradient-to-r from-rose-500 to-pink-400"
+      };
+    }
+
+    function renderTeacherBoard() {
+      const grid = document.getElementById("teacher-groups-grid");
+      const rankingsEl = document.getElementById("teacher-rankings-list");
+      const checkedPill = document.getElementById("rankings-checked-pill");
+      if (!grid || !rankingsEl) return;
+
+      let claimedCount = 0;
+      let submittedCount = 0;
+      let checkedCount = 0;
+      let scoreSum = 0;
+
+      // Render 7 full-height TV-ready Group Boxes (A–G)
+      let cardsHtml = GROUPS.map((g) => {
+        const d = appState.groups[g.id];
+        if (d.claimed) claimedCount++;
+        if (d.submitted) submittedCount++;
+        const isChecked = d.lastScore !== null && d.lastScore !== undefined;
+        if (isChecked) {
+          checkedCount++;
+          scoreSum += d.lastScore;
+        }
+
+        const scoreStyle = getScoreStyle(d.lastScore);
+
+        let statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-900/75 text-slate-300 border border-slate-600/60">Open</span>`;
+        if (isChecked) {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/25 text-emerald-100 border border-emerald-400/50">✅ Checked</span>`;
+        } else if (d.submitted) {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/30 text-amber-100 border border-amber-400/60 animate-pulse">📩 Submitted</span>`;
+        } else if (d.claimed) {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-500/25 text-sky-100 border border-sky-400/45">✏️ Working</span>`;
+        }
+
+        const memberText = d.members.length
+          ? escapeHtml(d.members.join(", "))
+          : `<span class="italic text-slate-400">Unclaimed station</span>`;
+
+        return `
+          <div class="glass-card rounded-2xl p-3.5 xl:p-4 flex flex-col justify-between h-full min-h-[235px]">
+            <!-- Top: Group Letter + Status -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 xl:w-11 xl:h-11 rounded-xl ${g.bgClass} text-slate-950 font-display font-black text-lg xl:text-xl flex items-center justify-center shrink-0 shadow-md">
+                  ${g.id}
+                </div>
+                <span class="font-display font-extrabold text-base xl:text-lg text-white truncate">${g.name}</span>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <!-- Center Hero: Large TV-Readable Score Box -->
+            <div class="flex-1 my-2.5 rounded-2xl border-2 px-3 py-3 flex flex-col items-center justify-center text-center transition ${scoreStyle.box}">
+              <div class="text-[10px] xl:text-xs font-extrabold uppercase tracking-widest opacity-85">Score</div>
+              <div class="font-display font-black text-3xl sm:text-4xl xl:text-5xl 2xl:text-6xl leading-none mt-1">${scoreStyle.text}</div>
+            </div>
+
+            <!-- Member Names + Time/Checks -->
+            <div class="space-y-1.5">
+              <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/60 border border-slate-700/70 text-xs xl:text-sm font-semibold text-slate-100 truncate" title="${escapeHtml(d.members.join(", "))}">
+                👥 ${memberText}
+              </div>
+              <div class="flex items-center justify-between text-xs xl:text-sm font-bold text-slate-300 px-1">
+                <span>⏱️ ${formatTime(d.elapsedSeconds)}</span>
+                <span>Checks: <strong class="text-white">${d.attempts || 0}</strong></span>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center gap-2 mt-2.5">
+              <button type="button"
+                      onclick="teacherInspectGroup('${g.id}')"
+                      class="flex-1 py-2 xl:py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-extrabold text-xs xl:text-sm transition cursor-pointer shadow">
+                👁️ Inspect &amp; Check
+              </button>
+              <button type="button"
+                      onclick="confirmUnlockGroup('${g.id}')"
+                      title="Unlock / Clear Group ${g.id}"
+                      class="w-9 h-9 xl:w-10 xl:h-10 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-100 flex items-center justify-center text-sm transition cursor-pointer shrink-0">
+                🔓
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // 8th Symmetrical Full-Height Tile: Class Pulse
+      const avgText = checkedCount > 0 ? (scoreSum / checkedCount).toFixed(1) + "/10" : "--/10";
+      cardsHtml += `
+        <div class="glass-card rounded-2xl p-3.5 xl:p-4 flex flex-col justify-between h-full min-h-[235px] border-dashed border-sky-400/45 bg-sky-950/35">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 xl:w-11 xl:h-11 rounded-xl bg-sky-400/25 border border-sky-400/50 text-sky-100 flex items-center justify-center text-xl">
+              📈
+            </div>
+            <div>
+              <div class="font-display font-extrabold text-base xl:text-lg text-white leading-tight">Class Pulse</div>
+              <div class="text-xs text-sky-200 font-bold">Live TV Overview</div>
+            </div>
+          </div>
+
+          <div class="flex-1 grid grid-cols-2 gap-2 my-3">
+            <div class="rounded-xl bg-slate-950/65 border border-slate-700/70 p-2 flex flex-col items-center justify-center text-center">
+              <div class="text-[10px] xl:text-xs uppercase font-bold text-slate-300">Claimed</div>
+              <div class="font-display font-black text-2xl xl:text-3xl text-sky-300 mt-0.5">${claimedCount}/7</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/65 border border-slate-700/70 p-2 flex flex-col items-center justify-center text-center">
+              <div class="text-[10px] xl:text-xs uppercase font-bold text-slate-300">Submitted</div>
+              <div class="font-display font-black text-2xl xl:text-3xl text-amber-300 mt-0.5">${submittedCount}/7</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/65 border border-slate-700/70 p-2 flex flex-col items-center justify-center text-center">
+              <div class="text-[10px] xl:text-xs uppercase font-bold text-slate-300">Checked</div>
+              <div class="font-display font-black text-2xl xl:text-3xl text-emerald-300 mt-0.5">${checkedCount}/7</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/65 border border-slate-700/70 p-2 flex flex-col items-center justify-center text-center">
+              <div class="text-[10px] xl:text-xs uppercase font-bold text-slate-300">Class Avg</div>
+              <div class="font-display font-black text-lg xl:text-2xl text-white mt-0.5">${avgText}</div>
+            </div>
+          </div>
+
+          <div class="text-xs text-center text-slate-200 font-semibold">
+            Tap any group tile or leaderboard row to inspect &amp; check!
+          </div>
+        </div>
+      `;
+
+      grid.innerHTML = cardsHtml;
+      if (checkedPill) checkedPill.textContent = `${checkedCount}/7 Checked`;
+
+      // Render Right-Side Live Group Rankings
+      const ranked = GROUPS.map((g) => {
+        const d = appState.groups[g.id];
+        const hasScore = d.lastScore !== null && d.lastScore !== undefined;
+        return { g, d, hasScore };
+      }).sort((a, b) => {
+        if (a.hasScore !== b.hasScore) return a.hasScore ? -1 : 1;
+        if (a.hasScore && b.hasScore) {
+          if (b.d.lastScore !== a.d.lastScore) return b.d.lastScore - a.d.lastScore;
+          const tA = a.d.elapsedSeconds || 99999;
+          const tB = b.d.elapsedSeconds || 99999;
+          if (tA !== tB) return tA - tB;
+          return (a.d.attempts || 0) - (b.d.attempts || 0);
+        }
+        if (a.d.submitted !== b.d.submitted) return a.d.submitted ? -1 : 1;
+        if (a.d.claimed !== b.d.claimed) return a.d.claimed ? -1 : 1;
+        return a.g.id.localeCompare(b.g.id);
+      });
+
+      rankingsEl.innerHTML = ranked.map((item, idx) => {
+        const { g, d, hasScore } = item;
+        const scoreStyle = getScoreStyle(d.lastScore);
+        const pct = hasScore ? Math.max(4, Math.min(100, (d.lastScore / 10) * 100)) : 0;
+
+        let rankBadge = `<span class="w-8 text-center font-display font-black text-sm xl:text-base text-slate-300">#${idx + 1}</span>`;
+        let rowAccent = "border-slate-600/50 bg-slate-950/55";
+        if (hasScore && idx === 0) {
+          rankBadge = `<span class="w-8 text-center text-2xl">🥇</span>`;
+          rowAccent = "border-amber-400/75 bg-amber-500/18 shadow-md shadow-amber-500/15";
+        } else if (hasScore && idx === 1) {
+          rankBadge = `<span class="w-8 text-center text-2xl">🥈</span>`;
+          rowAccent = "border-slate-300/65 bg-slate-300/15";
+        } else if (hasScore && idx === 2) {
+          rankBadge = `<span class="w-8 text-center text-2xl">🥉</span>`;
+          rowAccent = "border-orange-400/65 bg-orange-500/15";
+        }
+
+        const names = d.members.length ? escapeHtml(d.members.join(", ")) : (d.claimed ? "Claimed" : "Open");
+
+        return `
+          <button type="button"
+                  onclick="teacherInspectGroup('${g.id}')"
+                  class="w-full h-full flex flex-col justify-center text-left rounded-xl border px-3 py-2.5 transition hover:border-emerald-400/75 hover:bg-slate-800/80 cursor-pointer ${rowAccent}">
+            <div class="flex items-center justify-between gap-2.5 mb-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${rankBadge}
+                <span class="w-8 h-8 rounded-xl ${g.bgClass} text-slate-950 font-display font-black text-sm xl:text-base flex items-center justify-center shrink-0 shadow">
+                  ${g.id}
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm xl:text-base font-extrabold text-white truncate">${g.name}</div>
+                  <div class="text-xs text-slate-300 truncate">${names}</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-display font-black text-lg xl:text-xl leading-none ${hasScore ? 'text-white' : 'text-slate-400'}">
+                  ${scoreStyle.text}
+                </div>
+                <div class="text-[11px] font-mono text-slate-300 mt-0.5">${formatTime(d.elapsedSeconds)}</div>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-900/90 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500 ${scoreStyle.bar}" style="width: ${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function teacherInspectGroup(gid) {
+      if (!appState.teacherUnlocked) {
+        requestTeacherBoard();
+        return;
+      }
+      appState.activeGroupId = gid;
+      appState.selectedBoxIdx = null;
+      appState.slotPickerIdx = null;
+      appState.hintBoxIdx = null;
+      appState.checkStamps = {};
+      setActiveView("workspace");
+    }
+
+    function confirmUnlockGroup(gid) {
+      showConfirmDialog(
+        `Unlock Group ${gid}?`,
+        `This will clear Group ${gid}'s members, answers, and score so another iPad can claim Group ${gid}.`,
+        `🔓 Unlock Group ${gid}`,
+        async () => {
+          delete pendingTeacherScores[gid];
+          appState.groups[gid] = createDefaultGroupData();
+          if (appState.myClaimedGroupId === gid) appState.myClaimedGroupId = null;
+          savePersistedState();
+          renderTeacherBoard();
+          await postToGoogleSheet({ action: "unlock", groupId: gid });
+          showToast(`🔓 Group ${gid} unlocked and cleared!`, "success");
+        }
+      );
+    }
+
+    function confirmResetAllGroups() {
+      showConfirmDialog(
+        "Reset All 7 Groups?",
+        "This clears all 7 groups (A–G), scores, and member names on Google Sheets so your next class section can start fresh right away.",
+        "🗑️ Reset All 7 Groups",
+        async () => {
+          GROUPS.forEach((g) => {
+            delete pendingTeacherScores[g.id];
+            appState.groups[g.id] = createDefaultGroupData();
+          });
+          appState.myClaimedGroupId = null;
+          savePersistedState();
+          renderTeacherBoard();
+          await postToGoogleSheet({ action: "resetAll" });
+          showToast("🗑️ All 7 groups reset! Ready for your next class.", "success");
+        }
+      );
+    }
+
+    // ===========================================================
+    // 10. DIRECT 10-BOX REARRANGEMENT WORKSPACE
+    // ===========================================================
+    function exitWorkspace() {
+      appState.selectedBoxIdx = null;
+      appState.slotPickerIdx = null;
+      appState.hintBoxIdx = null;
+      appState.checkStamps = {};
+      if (appState.teacherUnlocked) {
+        setActiveView("teacher");
+      } else {
+        setActiveView("checkin");
+      }
+    }
+
+    function manageWorkspaceTimers() {
+      if (workspaceClockTimer) { clearInterval(workspaceClockTimer); workspaceClockTimer = null; }
+      if (studentAutosaveTimer) { clearInterval(studentAutosaveTimer); studentAutosaveTimer = null; }
+
+      if (appState.activeView === "workspace" && !appState.teacherUnlocked && appState.activeGroupId) {
+        workspaceClockTimer = setInterval(() => {
+          const d = appState.groups[appState.activeGroupId];
+          if (!d) return;
+          d.elapsedSeconds = (d.elapsedSeconds || 0) + 1;
+          const timerEl = document.getElementById("ws-timer");
+          if (timerEl) timerEl.textContent = formatTime(d.elapsedSeconds);
+        }, 1000);
+
+        studentAutosaveTimer = setInterval(() => {
+          if (appState.activeGroupId && !appState.teacherUnlocked) {
+            pushStudentGroupUpdate(appState.activeGroupId);
+          }
+        }, 8000);
+      }
+    }
+
+    function setWorkspaceZoom(mode) {
+      appState.workspaceZoom = mode;
+      appState.slotPickerIdx = null;
+      ["all", "part1", "part2"].forEach((m) => {
+        const btn = document.getElementById("zoom-btn-" + m);
+        if (!btn) return;
+        if (m === mode) {
+          btn.className = "px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-amber-400 text-slate-950";
+        } else {
+          btn.className = "px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-200 hover:bg-slate-800";
+        }
+      });
+      renderWorkspace();
+    }
+
+    function renderWorkspace() {
+      const gid = appState.activeGroupId;
+      if (!gid || !appState.groups[gid]) return;
+      const gMeta = GROUPS.find((g) => g.id === gid) || GROUPS[0];
+      const d = appState.groups[gid];
+
+      // HUD Header
+      const badge = document.getElementById("ws-group-badge");
+      if (badge) {
+        badge.className = `w-10 h-10 rounded-xl ${gMeta.bgClass} text-slate-950 font-display font-black text-xl flex items-center justify-center shadow shrink-0`;
+        badge.textContent = gid;
+      }
+      document.getElementById("ws-group-title").textContent = gMeta.name;
+      document.getElementById("ws-members-label").textContent =
+        "Members: " + (d.members.length ? d.members.join(", ") : "Unclaimed");
+      document.getElementById("ws-timer").textContent = formatTime(d.elapsedSeconds);
+
+      const modePill = document.getElementById("ws-mode-pill");
+      const studentControls = document.getElementById("ws-student-controls");
+      const teacherControls = document.getElementById("ws-teacher-controls");
+      const backBtn = document.getElementById("ws-back-btn");
+
+      if (appState.teacherUnlocked) {
+        modePill.textContent = "Teacher Check Mode";
+        modePill.className = "px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/25 border border-amber-400/50 text-amber-100";
+        studentControls.classList.add("hidden");
+        teacherControls.classList.remove("hidden");
+        teacherControls.classList.add("flex");
+        backBtn.textContent = "← Live Board";
+        document.getElementById("ws-teacher-score").textContent =
+          d.lastScore !== null && d.lastScore !== undefined ? `${d.lastScore}/10` : "--/10";
+        document.getElementById("ws-teacher-attempts").textContent = String(d.attempts || 0);
+      } else {
+        modePill.textContent = "Student iPad";
+        modePill.className = "px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-500/25 border border-sky-400/45 text-sky-100";
+        studentControls.classList.remove("hidden");
+        teacherControls.classList.add("hidden");
+        teacherControls.classList.remove("flex");
+        backBtn.textContent = "← Check-In";
+      }
+
+      const subPill = document.getElementById("ws-submitted-pill");
+      if (subPill) subPill.classList.toggle("hidden", !d.submitted);
+
+      // Render 10-Box Grid
+      const grid = document.getElementById("sequence-grid");
+      if (!grid) return;
+
+      const isAll = appState.workspaceZoom === "all";
+      grid.className = isAll
+        ? "flex-1 grid grid-cols-2 sm:grid-cols-5 sm:grid-rows-2 gap-3 grid-all-10 min-h-0"
+        : "flex-1 grid grid-cols-1 sm:grid-cols-5 sm:grid-rows-1 gap-3.5 grid-zoom-5 min-h-0";
+
+      const startIdx = appState.workspaceZoom === "part2" ? 5 : 0;
+      const endIdx = appState.workspaceZoom === "part1" ? 5 : 10;
+
+      const htmlParts = [];
+      for (let i = startIdx; i < endIdx; i++) {
+        const sceneId = d.order[i];
+        const scene = getSceneById(sceneId);
+        const isSelected = appState.selectedBoxIdx === i;
+        const isHint = appState.hintBoxIdx === i;
+        const stamp = appState.teacherUnlocked ? appState.checkStamps[i] : null;
+
+        let extraCls = "";
+        if (isSelected) extraCls += " selected-box";
+        if (isHint) extraCls += " hint-glow";
+        if (stamp === "correct") extraCls += " check-correct";
+        if (stamp === "wrong") extraCls += " check-wrong";
+
+        const stampHtml = stamp
+          ? `<div class="result-stamp show ${stamp === 'correct' ? 'bg-emerald-500 text-slate-950' : 'bg-rose-500 text-white'}">${stamp === 'correct' ? '✓' : '✕'}</div>`
+          : `<div class="result-stamp" id="stamp-${i}"></div>`;
+
+        const pickerHtml = appState.slotPickerIdx === i
+          ? `
+            <div class="slot-picker-popover" onclick="event.stopPropagation()">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-extrabold text-amber-300">Move to slot:</span>
+                <button type="button" onclick="closeSlotPicker()" class="text-xs font-black text-slate-300 hover:text-white px-1.5 cursor-pointer">✕</button>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5">
+                ${Array.from({ length: 10 }, (_, target) => `
+                  <button type="button"
+                          onclick="moveBoxToSlot(${i}, ${target})"
+                          class="py-1.5 rounded-lg text-xs font-black cursor-pointer transition ${target === i ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-white'}">
+                    #${target + 1}
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          `
+          : "";
+
+        htmlParts.push(`
+          <div id="seq-box-${i}"
+               onclick="handleBoxClick(${i})"
+               class="seq-box${extraCls}">
+            <!-- Scene Image + Top Slot Controls -->
+            <div class="scene-photo-wrap">
+              <img src="${scene.img}"
+                   alt="Scene"
+                   class="scene-photo"
+                   onerror="handleSceneImgError(this, ${scene.id})" />
+
+              <!-- Position Badge (#1–#10 Jump Picker) -->
+              <button type="button"
+                      onclick="event.stopPropagation(); toggleSlotPicker(${i})"
+                      title="Jump straight to any slot #1–#10"
+                      class="absolute top-2 left-2 px-2.5 py-1 rounded-lg bg-slate-950/85 hover:bg-amber-400 hover:text-slate-950 border border-amber-400/70 text-amber-300 font-display font-black text-xs sm:text-sm shadow cursor-pointer transition">
+                #${i + 1} ▾
+              </button>
+
+              <!-- Step Left / Right Arrows -->
+              <div class="absolute top-2 right-2 flex items-center gap-1">
+                <button type="button"
+                        ${i === 0 ? "disabled" : ""}
+                        onclick="event.stopPropagation(); shiftBox(${i}, -1)"
+                        title="Move Left"
+                        class="w-7 h-7 rounded-lg bg-slate-950/85 hover:bg-amber-400 hover:text-slate-950 disabled:opacity-30 border border-slate-500/60 text-white font-black text-xs flex items-center justify-center cursor-pointer transition">
+                  ◀
+                </button>
+                <button type="button"
+                        ${i === 9 ? "disabled" : ""}
+                        onclick="event.stopPropagation(); shiftBox(${i}, 1)"
+                        title="Move Right"
+                        class="w-7 h-7 rounded-lg bg-slate-950/85 hover:bg-amber-400 hover:text-slate-950 disabled:opacity-30 border border-slate-500/60 text-white font-black text-xs flex items-center justify-center cursor-pointer transition">
+                  ▶
+                </button>
+              </div>
+            </div>
+
+            <!-- Auto-Fitting Full-Box Text -->
+            <div class="card-text-box">
+              <div class="card-text-fit">${escapeHtml(scene.text)}</div>
+            </div>
+
+            ${stampHtml}
+            ${pickerHtml}
+          </div>
+        `);
+      }
+
+      grid.innerHTML = htmlParts.join("");
+      requestAnimationFrame(() => fitAllCardTexts());
+    }
+
+    // Binary-search auto-fit text engine: fills entire card text box maximally
+    function fitAllCardTexts() {
+      const boxes = document.querySelectorAll("#sequence-grid .card-text-box");
+      boxes.forEach((box) => {
+        const textEl = box.querySelector(".card-text-fit");
+        if (!textEl) return;
+
+        const maxW = box.clientWidth - 14;
+        const maxH = box.clientHeight - 10;
+        if (maxW <= 10 || maxH <= 10) return;
+
+        let low = 10;
+        let high = 56;
+        let best = 12;
+
+        while (low <= high) {
+          const mid = Math.floor((low + high) / 2);
+          textEl.style.fontSize = mid + "px";
+          if (textEl.scrollHeight <= maxH && textEl.scrollWidth <= maxW + 2) {
+            best = mid;
+            low = mid + 1;
+          } else {
+            high = mid - 1;
+          }
+        }
+        textEl.style.fontSize = best + "px";
+      });
+    }
+
+    function handleBoxClick(idx) {
+      if (appState.isCheckingAnimation) return;
+      appState.slotPickerIdx = null;
+      appState.hintBoxIdx = null;
+
+      if (appState.selectedBoxIdx === null) {
+        appState.selectedBoxIdx = idx;
+        playTone(["E5"], "32n");
+        renderWorkspace();
+      } else if (appState.selectedBoxIdx === idx) {
+        appState.selectedBoxIdx = null;
+        renderWorkspace();
+      } else {
+        swapBoxes(appState.selectedBoxIdx, idx);
+      }
+    }
+
+    function swapBoxes(i, j) {
+      const gid = appState.activeGroupId;
+      const d = appState.groups[gid];
+      if (!d) return;
+      const tmp = d.order[i];
+      d.order[i] = d.order[j];
+      d.order[j] = tmp;
+
+      appState.selectedBoxIdx = null;
+      appState.slotPickerIdx = null;
+      appState.checkStamps = {};
+      playTone(["C5", "G5"], "32n", 0.05);
+      renderWorkspace();
+      if (!appState.teacherUnlocked) {
+        pushStudentGroupUpdate(gid);
+      } else {
+        savePersistedState();
+      }
+    }
+
+    function shiftBox(idx, delta) {
+      if (appState.isCheckingAnimation) return;
+      const target = idx + delta;
+      if (target < 0 || target > 9) return;
+      swapBoxes(idx, target);
+    }
+
+    function toggleSlotPicker(idx) {
+      if (appState.isCheckingAnimation) return;
+      appState.selectedBoxIdx = null;
+      appState.slotPickerIdx = appState.slotPickerIdx === idx ? null : idx;
+      renderWorkspace();
+    }
+
+    function closeSlotPicker() {
+      appState.slotPickerIdx = null;
+      renderWorkspace();
+    }
+
+    function moveBoxToSlot(fromIdx, toIdx) {
+      if (fromIdx === toIdx) {
+        closeSlotPicker();
+        return;
+      }
+      const gid = appState.activeGroupId;
+      const d = appState.groups[gid];
+      if (!d) return;
+      const [moved] = d.order.splice(fromIdx, 1);
+      d.order.splice(toIdx, 0, moved);
+      appState.slotPickerIdx = null;
+      appState.selectedBoxIdx = null;
+      appState.checkStamps = {};
+      playTone(["D5", "A5"], "32n", 0.05);
+      renderWorkspace();
+      if (!appState.teacherUnlocked) {
+        pushStudentGroupUpdate(gid);
+      } else {
+        savePersistedState();
+      }
+    }
+
+    function confirmStudentReshuffle() {
+      showConfirmDialog(
+        "Shuffle Your 10 Boxes?",
+        "This will randomize your current box order so you can start arranging again.",
+        "🔀 Shuffle Boxes",
+        () => {
+          const gid = appState.activeGroupId;
+          const d = appState.groups[gid];
+          if (!d) return;
+          d.order = makeShuffledOrder();
+          d.submitted = false;
+          appState.selectedBoxIdx = null;
+          appState.slotPickerIdx = null;
+          renderWorkspace();
+          pushStudentGroupUpdate(gid);
+          showToast("🔀 Boxes shuffled!", "info");
+        }
+      );
+    }
+
+    function submitStudentSequence() {
+      const gid = appState.activeGroupId;
+      const d = appState.groups[gid];
+      if (!d) return;
+      d.submitted = true;
+      pushStudentGroupUpdate(gid);
+      renderWorkspace();
+      playTone(["C5", "E5", "G5", "C6"], "16n", 0.07);
+      showToast(`📩 Group ${gid}'s sequence has been submitted to your teacher!`, "success");
+    }
+
+    // Teacher Animated Box-by-Box Check (Locked from Background Poll Overwrites)
+    async function checkSequenceAnimated() {
+      if (!appState.teacherUnlocked || appState.isCheckingAnimation) return;
+      const gid = appState.activeGroupId;
+      if (!gid || !appState.groups[gid]) return;
+
+      // Ensure All 10 view so teacher & TV see every box checked live
+      if (appState.workspaceZoom !== "all") {
+        setWorkspaceZoom("all");
+      }
+
+      appState.isCheckingAnimation = true;
+      appState.selectedBoxIdx = null;
+      appState.slotPickerIdx = null;
+      appState.hintBoxIdx = null;
+      appState.checkStamps = {};
+      renderWorkspace();
+
+      const checkBtn = document.getElementById("btn-teacher-check");
+      if (checkBtn) {
+        checkBtn.disabled = true;
+        checkBtn.textContent = "🔍 Checking...";
+      }
+
+      const orderSnapshot = appState.groups[gid].order.slice();
+      let liveCorrect = 0;
+      const scoreEl = document.getElementById("ws-teacher-score");
+      if (scoreEl) scoreEl.textContent = "0/10";
+
+      for (let i = 0; i < 10; i++) {
+        const boxEl = document.getElementById("seq-box-" + i);
+        const stampEl = document.getElementById("stamp-" + i);
+        const isCorrect = Number(orderSnapshot[i]) === i + 1;
+
+        if (boxEl) boxEl.classList.add("check-scanning");
+        await new Promise((r) => setTimeout(r, 200));
+
+        if (boxEl) {
+          boxEl.classList.remove("check-scanning");
+          boxEl.classList.add(isCorrect ? "check-correct" : "check-wrong");
+        }
+
+        appState.checkStamps[i] = isCorrect ? "correct" : "wrong";
+
+        if (stampEl) {
+          stampEl.className = `result-stamp show ${isCorrect ? "bg-emerald-500 text-slate-950" : "bg-rose-500 text-white"}`;
+          stampEl.textContent = isCorrect ? "✓" : "✕";
+        }
+
+        if (isCorrect) {
+          liveCorrect++;
+          if (scoreEl) scoreEl.textContent = `${liveCorrect}/10`;
+          playTone(["E5", "G5"], "32n", 0.04);
+        } else {
+          playTone(["C3"], "16n");
+        }
+
+        await new Promise((r) => setTimeout(r, 230));
+      }
+
+      // Write final score directly onto LIVE appState.groups[gid] object
+      const liveGroup = appState.groups[gid];
+      liveGroup.lastScore = liveCorrect;
+      liveGroup.bestScore = liveGroup.bestScore === null || liveGroup.bestScore === undefined
+        ? liveCorrect
+        : Math.max(liveGroup.bestScore, liveCorrect);
+      liveGroup.attempts = (liveGroup.attempts || 0) + 1;
+      liveGroup.completed = liveCorrect === 10;
+
+      document.getElementById("ws-teacher-score").textContent = `${liveCorrect}/10`;
+      document.getElementById("ws-teacher-attempts").textContent = String(liveGroup.attempts);
+
+      appState.isCheckingAnimation = false;
+      if (checkBtn) {
+        checkBtn.disabled = false;
+        checkBtn.textContent = "✅ Check Answers";
+      }
+
+      // Save to Google Sheets with race-condition lock & retry
+      await pushTeacherScoreUpdate(gid);
+
+      if (liveCorrect === 10) {
+        playTone(["C5", "E5", "G5", "C6", "E6"], "16n", 0.08);
+        launchConfetti();
+        document.getElementById("victory-subtitle").textContent =
+          `Group ${gid} (${liveGroup.members.join(", ") || "Team"}) got all 10 scenes in the exact right order!`;
+        openModal("modal-victory");
+      } else {
+        showToast(`✅ Group ${gid} scored ${liveCorrect}/10 — saved to Live Board & Google Sheet!`, "success");
+      }
+    }
+
+    function showTeacherHint() {
+      if (!appState.teacherUnlocked) return;
+      const gid = appState.activeGroupId;
+      const d = appState.groups[gid];
+      if (!d) return;
+
+      const wrongIdx = d.order.findIndex((sceneId, i) => Number(sceneId) !== i + 1);
+      if (wrongIdx === -1) {
+        showToast("🎉 Every single box is already in the right position!", "success");
+        return;
+      }
+      const correctSceneId = wrongIdx + 1;
+      const whereIsIt = d.order.indexOf(correctSceneId);
+      appState.hintBoxIdx = whereIsIt;
+      renderWorkspace();
+      playTone(["A5", "C6"], "16n", 0.07);
+      showToast(`💡 Hint: Box #${whereIsIt + 1} actually belongs in slot #${wrongIdx + 1}!`, "info");
+    }
+
+    // ===========================================================
+    // 11. STORY THEATER (TEACHER MODE)
+    // ===========================================================
+    function openStoryTheater() {
+      if (!appState.teacherUnlocked) return;
+      appState.theater.index = 0;
+      renderTheaterSlide();
+      openModal("modal-theater");
+    }
+
+    function closeStoryTheater() {
+      if (appState.theater.timer) {
+        clearInterval(appState.theater.timer);
+        appState.theater.timer = null;
+      }
+      const btn = document.getElementById("theater-play-btn");
+      if (btn) btn.textContent = "▶ Auto-Play";
+      closeModal("modal-theater");
+    }
+
+    function renderTheaterSlide() {
+      const scene = SCENES[appState.theater.index];
+      const img = document.getElementById("theater-img");
+      img.dataset.fallbackApplied = "0";
+      img.onerror = () => handleSceneImgError(img, scene.id);
+      img.src = scene.img;
+      document.getElementById("theater-badge").textContent = `Scene ${scene.id} / 10`;
+      document.getElementById("theater-caption").textContent = scene.text;
+    }
+
+    function stepTheater(delta) {
+      appState.theater.index = (appState.theater.index + delta + SCENES.length) % SCENES.length;
+      renderTheaterSlide();
+      playTone(["E5"], "32n");
+    }
+
+    function toggleTheaterAutoPlay() {
+      const btn = document.getElementById("theater-play-btn");
+      if (appState.theater.timer) {
+        clearInterval(appState.theater.timer);
+        appState.theater.timer = null;
+        if (btn) btn.textContent = "▶ Auto-Play";
+      } else {
+        if (btn) btn.textContent = "⏸ Pause";
+        appState.theater.timer = setInterval(() => stepTheater(1), 3500);
+      }
+    }
+
+    // ===========================================================
+    // 12. CHAPTER 2 EXAM (PARTS A, B, C)
+    // ===========================================================
+    function getActiveExamAnswers() {
+      const gid = appState.activeGroupId || appState.myClaimedGroupId;
+      if (gid && appState.groups[gid]) {
+        if (!appState.groups[gid].examAnswers) {
+          appState.groups[gid].examAnswers = {
+            A: Array(10).fill(""),
+            B: Array(5).fill(""),
+            C: Array(5).fill("")
+          };
+        }
+        return appState.groups[gid].examAnswers;
+      }
+      return appState.exam.localAnswers;
+    }
+
+    function openExamView(part = "A") {
+      appState.previousViewBeforeExam = appState.activeView === "exam" ? "checkin" : appState.activeView;
+      appState.exam.part = part;
+      appState.exam.index = 0;
+      setActiveView("exam");
+    }
+
+    function exitExamView() {
+      setActiveView(appState.teacherUnlocked ? "teacher" : (appState.previousViewBeforeExam || "checkin"));
+    }
+
+    function openExamPart(part) {
+      appState.exam.part = part;
+      appState.exam.index = 0;
+      renderExamView();
+    }
+
+    function renderExamView() {
+      const part = appState.exam.part;
+      const idx = appState.exam.index;
+      const partData = EXAM_DATA[part];
+      const qObj = partData.items[idx];
+      const answers = getActiveExamAnswers();
+      const chosen = answers[part][idx] || "";
+
+      // Tabs
+      ["A", "B", "C"].forEach((p) => {
+        const tab = document.getElementById("exam-tab-" + p);
+        if (!tab) return;
+        if (p === part) {
+          tab.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold cursor-pointer transition bg-amber-400 text-slate-950";
+        } else {
+          tab.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold cursor-pointer transition text-slate-200 hover:bg-slate-800";
+        }
+      });
+
+      document.getElementById("exam-part-badge").textContent = partData.title;
+      document.getElementById("exam-q-counter").textContent = `Question ${idx + 1} of ${partData.items.length}`;
+      document.getElementById("exam-q-prompt").textContent = `${idx + 1}. ${qObj.q}`;
+
+      // Minimap
+      const minimap = document.getElementById("exam-minimap");
+      minimap.innerHTML = partData.items.map((item, qIdx) => {
+        const ans = answers[part][qIdx];
+        let cls = "bg-slate-900/80 border-slate-600 text-slate-300";
+        if (qIdx === idx) {
+          cls = "bg-amber-400 border-amber-300 text-slate-950 scale-105";
+        } else if (appState.teacherUnlocked && (appState.exam.revealKey || appState.exam.checkedPart[part]) && ans) {
+          cls = ans === item.answer
+            ? "bg-emerald-500/35 border-emerald-400 text-emerald-100"
+            : "bg-rose-500/35 border-rose-400 text-rose-100";
+        } else if (ans) {
+          cls = "bg-indigo-500/40 border-indigo-400 text-white";
+        }
+        return `
+          <button type="button"
+                  onclick="jumpExamQuestion(${qIdx})"
+                  class="w-7 h-7 rounded-lg border text-xs font-extrabold cursor-pointer transition ${cls}">
+            ${qIdx + 1}
+          </button>
+        `;
+      }).join("");
+
+      // Options
+      const optionsEl = document.getElementById("exam-options-list");
+      const showKey = appState.teacherUnlocked && (appState.exam.revealKey || appState.exam.checkedPart[part]);
+
+      optionsEl.innerHTML = qObj.options.map((opt, oIdx) => {
+        const letter = String.fromCharCode(65 + oIdx);
+        const isSelected = chosen === opt;
+        let btnCls = "bg-slate-950/65 hover:bg-slate-900/90 border-slate-600/70 text-slate-100";
+
+        if (showKey) {
+          if (opt === qObj.answer) {
+            btnCls = "bg-emerald-500/30 border-emerald-400 text-emerald-100";
+          } else if (isSelected && opt !== qObj.answer) {
+            btnCls = "bg-rose-500/30 border-rose-400 text-rose-100";
+          }
+        } else if (isSelected) {
+          btnCls = "bg-indigo-500/40 border-indigo-400 text-white ring-2 ring-indigo-300/60";
+        }
+
+        return `
+          <button type="button"
+                  onclick="selectExamAnswer(${oIdx})"
+                  class="text-left p-4 rounded-2xl border-2 transition cursor-pointer flex items-center gap-3 ${btnCls}">
+            <span class="w-8 h-8 rounded-xl bg-slate-900/80 border border-slate-500/60 font-display font-black text-sm flex items-center justify-center shrink-0">
+              ${letter}
+            </span>
+            <span class="font-semibold text-sm sm:text-base leading-snug">${escapeHtml(opt)}</span>
+          </button>
+        `;
+      }).join("");
+
+      // Teacher Controls visibility (STRICTLY hidden from students!)
+      const teacherControls = document.getElementById("exam-teacher-controls");
+      const feedbackEl = document.getElementById("exam-teacher-feedback");
+      if (appState.teacherUnlocked) {
+        teacherControls.classList.remove("hidden");
+        teacherControls.classList.add("flex");
+        document.getElementById("exam-reveal-btn").textContent =
+          appState.exam.revealKey ? "🙈 Hide Answer Key" : "🔑 Show Answer Key";
+        updateExamTeacherScoreBadge();
+      } else {
+        teacherControls.classList.add("hidden");
+        teacherControls.classList.remove("flex");
+        if (feedbackEl) feedbackEl.classList.add("hidden");
+      }
+
+      document.getElementById("exam-prev-btn").disabled = idx === 0;
+      document.getElementById("exam-next-btn").textContent =
+        idx === partData.items.length - 1 ? "Next Part ▶" : "Next ▶";
+    }
+
+    function selectExamAnswer(optIdx) {
+      const part = appState.exam.part;
+      const idx = appState.exam.index;
+      const opt = EXAM_DATA[part].items[idx].options[optIdx];
+      const answers = getActiveExamAnswers();
+      answers[part][idx] = opt;
+      savePersistedState();
+      if (!appState.teacherUnlocked && appState.myClaimedGroupId) {
+        pushStudentGroupUpdate(appState.myClaimedGroupId);
+      }
+      playTone(["E5"], "32n");
+      renderExamView();
+    }
+
+    function jumpExamQuestion(qIdx) {
+      appState.exam.index = qIdx;
+      const fb = document.getElementById("exam-teacher-feedback");
+      if (fb) fb.classList.add("hidden");
+      renderExamView();
+    }
+
+    function navigateExam(delta) {
+      const part = appState.exam.part;
+      const max = EXAM_DATA[part].items.length;
+      const next = appState.exam.index + delta;
+      const fb = document.getElementById("exam-teacher-feedback");
+      if (fb) fb.classList.add("hidden");
+
+      if (next >= 0 && next < max) {
+        appState.exam.index = next;
+        renderExamView();
+      } else if (next >= max) {
+        const order = ["A", "B", "C"];
+        const nextPart = order[(order.indexOf(part) + 1) % order.length];
+        openExamPart(nextPart);
+      }
+    }
+
+    function updateExamTeacherScoreBadge() {
+      const answers = getActiveExamAnswers();
+      let correct = 0;
+      ["A", "B", "C"].forEach((p) => {
+        EXAM_DATA[p].items.forEach((item, i) => {
+          if (answers[p][i] === item.answer) correct++;
+        });
+      });
+      const badge = document.getElementById("exam-teacher-score-badge");
+      if (badge) badge.textContent = `Score: ${correct}/20`;
+    }
+
+    function teacherCheckCurrentExamQuestion() {
+      if (!appState.teacherUnlocked) return;
+      const part = appState.exam.part;
+      const idx = appState.exam.index;
+      const item = EXAM_DATA[part].items[idx];
+      const chosen = getActiveExamAnswers()[part][idx];
+      const fb = document.getElementById("exam-teacher-feedback");
+      if (!fb) return;
+      fb.classList.remove("hidden");
+
+      if (!chosen) {
+        fb.className = "mt-4 p-3.5 rounded-xl border text-sm font-bold bg-amber-500/20 border-amber-400/50 text-amber-100";
+        fb.textContent = `⚠️ No answer selected yet. Official Answer: ${item.answer}`;
+      } else if (chosen === item.answer) {
+        fb.className = "mt-4 p-3.5 rounded-xl border text-sm font-bold bg-emerald-500/25 border-emerald-400 text-emerald-100";
+        fb.textContent = `✅ Correct! (${item.answer})`;
+        playTone(["E5", "G5"], "16n", 0.06);
+      } else {
+        fb.className = "mt-4 p-3.5 rounded-xl border text-sm font-bold bg-rose-500/25 border-rose-400 text-rose-100";
+        fb.textContent = `❌ Selected "${chosen}". Official Answer: ${item.answer}`;
+        playTone(["C3"], "16n");
+      }
+    }
+
+    function teacherCheckExamPart() {
+      if (!appState.teacherUnlocked) return;
+      const part = appState.exam.part;
+      appState.exam.checkedPart[part] = true;
+      const answers = getActiveExamAnswers();
+      let c = 0;
+      EXAM_DATA[part].items.forEach((item, i) => {
+        if (answers[part][i] === item.answer) c++;
+      });
+      renderExamView();
+      showToast(`📊 Part ${part} Score: ${c}/${EXAM_DATA[part].items.length}`, "success");
+    }
+
+    function toggleExamAnswerKey() {
+      if (!appState.teacherUnlocked) return;
+      appState.exam.revealKey = !appState.exam.revealKey;
+      renderExamView();
+    }
+
+    function openExamSummaryModal() {
+      const answers = getActiveExamAnswers();
+      const body = document.getElementById("exam-summary-body");
+      if (!body) return;
+
+      body.innerHTML = ["A", "B", "C"].map((p) => {
+        const rows = EXAM_DATA[p].items.map((item, i) => {
+          const ans = answers[p][i];
+          const teacherMark = appState.teacherUnlocked && appState.exam.revealKey
+            ? (ans === item.answer
+                ? `<span class="text-emerald-300 font-extrabold">✅</span>`
+                : `<span class="text-rose-300 font-extrabold">❌ (${escapeHtml(item.answer)})</span>`)
+            : "";
+          return `
+            <div class="flex items-center justify-between gap-2 py-1.5 px-3 rounded-lg bg-slate-950/60 border border-slate-700/60 text-xs sm:text-sm">
+              <span class="text-slate-200 truncate"><strong class="text-amber-300">${p}${i + 1}.</strong> ${escapeHtml(item.q)}</span>
+              <span class="shrink-0 font-bold ${ans ? 'text-white' : 'text-slate-400 italic'}">${ans ? escapeHtml(ans) : 'Unanswered'} ${teacherMark}</span>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div>
+            <h4 class="font-display font-extrabold text-base text-amber-300 mb-2">${EXAM_DATA[p].title}</h4>
+            <div class="space-y-1.5">${rows}</div>
+          </div>
+        `;
+      }).join("");
+
+      openModal("modal-exam-summary");
+    }
+
+    // ===========================================================
+    // 13. GOOGLE SHEET SETUP MODAL HELPERS
+    // ===========================================================
+    function openSheetSetupModal() {
+      const input = document.getElementById("sheet-url-input");
+      const preview = document.getElementById("active-sheet-url-preview");
+      if (input) input.value = sheetApiUrl;
+      if (preview) preview.textContent = sheetApiUrl || "(Not connected — Local Mode)";
+      openModal("modal-sheet-setup");
+    }
+
+    function saveCustomSheetUrl() {
+      const input = document.getElementById("sheet-url-input");
+      const val = (input ? input.value : "").trim();
+      if (!val.startsWith("https://script.google.com/")) {
+        showToast("⚠️ Please paste a valid Google Apps Script Web App URL.", "warn");
+        return;
+      }
+      sheetApiUrl = val;
+      try { localStorage.setItem(CUSTOM_SHEET_KEY, val); } catch (e) {}
+      document.getElementById("active-sheet-url-preview").textContent = val;
+      syncFromGoogleSheet(true);
+    }
+
+    function copyStudentIpadLink() {
+      const base = window.location.origin + window.location.pathname;
+      const url = sheetApiUrl ? `${base}?sheet=${encodeURIComponent(sheetApiUrl)}` : base;
+      copyTextFallback(url);
+    }
+
+    function copyAppsScriptCode() {
+      const code = `const SHEET_NAME="Groups";const GROUP_IDS=["A","B","C","D","E","F","G"];const HEADERS=["Group","Claimed","Members","Submitted","Score","BestScore","Checks","ElapsedSec","Solved","OrderJSON","ExamAnswersJSON","ClaimedByUid","UpdatedAt"];function makeShuffledOrder(){const a=[1,2,3,4,5,6,7,8,9,10];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}function getOrInitSheet(){const ss=SpreadsheetApp.getActiveSpreadsheet();let s=ss.getSheetByName(SHEET_NAME);if(!s)s=ss.insertSheet(SHEET_NAME);if(s.getLastRow()<8){s.clear();s.appendRow(HEADERS);s.getRange(1,1,1,HEADERS.length).setFontWeight("bold");GROUP_IDS.forEach(function(g){s.appendRow([g,false,"",false,"","",0,0,false,JSON.stringify(makeShuffledOrder()),JSON.stringify({A:Array(10).fill(""),B:Array(5).fill(""),C:Array(5).fill("")}),"",Date.now()]);});}return s;}function readAllGroups(s){const v=s.getRange(2,1,7,HEADERS.length).getValues();const r={};v.forEach(function(row){const g=String(row[0]||"").trim();if(!g)return;let o=[1,2,3,4,5,6,7,8,9,10];try{o=JSON.parse(row[9]);}catch(e){}let ex={A:Array(10).fill(""),B:Array(5).fill(""),C:Array(5).fill("")};try{ex=JSON.parse(row[10]);}catch(e){}const m=String(row[2]||"").trim();r[g]={claimed:row[1]===true||String(row[1]).toUpperCase()==="TRUE",members:m?m.split(",").map(function(x){return x.trim();}).filter(Boolean):[],submitted:row[3]===true||String(row[3]).toUpperCase()==="TRUE",lastScore:row[4]===""||row[4]===null?null:Number(row[4]),bestScore:row[5]===""||row[5]===null?null:Number(row[5]),attempts:Number(row[6]||0),elapsedSeconds:Number(row[7]||0),completed:row[8]===true||String(row[8]).toUpperCase()==="TRUE",order:Array.isArray(o)&&o.length===10?o:makeShuffledOrder(),examAnswers:ex,claimedByUid:String(row[11]||"")||null,updatedAt:Number(row[12]||0)};});return r;}function writeGroupRow(s,g,d){const i=GROUP_IDS.indexOf(g)+2;if(i<2)return;s.getRange(i,1,1,HEADERS.length).setValues([[g,Boolean(d.claimed),Array.isArray(d.members)?d.members.join(", "):"",Boolean(d.submitted),typeof d.lastScore==="number"?d.lastScore:"",typeof d.bestScore==="number"?d.bestScore:"",Number(d.attempts||0),Number(d.elapsedSeconds||0),Boolean(d.completed),JSON.stringify(d.order||makeShuffledOrder()),JSON.stringify(d.examAnswers||{A:Array(10).fill(""),B:Array(5).fill(""),C:Array(5).fill("")}),d.claimedByUid||"",Date.now()]]);}function jsonOut(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);}function doGet(){const s=getOrInitSheet();return jsonOut({ok:true,groups:readAllGroups(s)});}function doPost(e){const l=LockService.getScriptLock();l.waitLock(10000);try{const s=getOrInitSheet();const b=JSON.parse(e.postData.contents||"{}");const a=b.action||"update";const gr=readAllGroups(s);if(a==="claim"){const g=b.groupId;const u=b.uid||"";const ex=gr[g];if(!ex)return jsonOut({ok:false,error:"INVALID_GROUP",groups:gr});if(ex.claimed&&ex.claimedByUid&&ex.claimedByUid!==u)return jsonOut({ok:false,error:"ALREADY_TAKEN",takenBy:ex.members,groups:gr});if(b.releasePreviousGroupId&&b.releasePreviousGroupId!==g){const p=gr[b.releasePreviousGroupId];if(p&&p.claimedByUid===u)writeGroupRow(s,b.releasePreviousGroupId,{claimed:false,claimedByUid:"",members:[],submitted:false,lastScore:null,bestScore:null,attempts:0,elapsedSeconds:0,completed:false,order:makeShuffledOrder()});}writeGroupRow(s,g,Object.assign({},ex,b.data||{},{claimed:true,claimedByUid:u}));return jsonOut({ok:true,groups:readAllGroups(s)});}if(a==="update"){if(gr[b.groupId]&&b.data)writeGroupRow(s,b.groupId,Object.assign({},gr[b.groupId],b.data));return jsonOut({ok:true,groups:readAllGroups(s)});}if(a==="unlock"){if(gr[b.groupId])writeGroupRow(s,b.groupId,{claimed:false,claimedByUid:"",members:[],submitted:false,lastScore:null,bestScore:null,attempts:0,elapsedSeconds:0,completed:false,order:makeShuffledOrder()});return jsonOut({ok:true,groups:readAllGroups(s)});}if(a==="resetAll"){GROUP_IDS.forEach(function(g){writeGroupRow(s,g,{claimed:false,claimedByUid:"",members:[],submitted:false,lastScore:null,bestScore:null,attempts:0,elapsedSeconds:0,completed:false,order:makeShuffledOrder()});});return jsonOut({ok:true,groups:readAllGroups(s)});}return jsonOut({ok:true,groups:readAllGroups(s)});}finally{l.releaseLock();}}`;
+      copyTextFallback(code);
+    }
+
+    // ===========================================================
+    // 14. INITIALIZATION
+    // ===========================================================
+    function initApp() {
+      loadPersistedState();
+      sheetApiUrl = resolveSheetApiUrl();
+
+      // Re-fit card text cleanly whenever TV/iPad window resizes or rotates
+      let resizeDebounce = null;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeDebounce);
+        resizeDebounce = setTimeout(() => {
+          if (appState.activeView === "workspace") {
+            fitAllCardTexts();
+          }
+        }, 100);
+      });
+
+      // Local cross-tab sync fallback
+      window.addEventListener("storage", (e) => {
+        if (e.key === LOCAL_STORAGE_KEY && !sheetConnected) {
+          loadPersistedState();
+          refreshActiveViewUI();
+        }
+      });
+
+      // Start on Student Check-In (or prompt password if ?tab=teacher)
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("tab") === "teacher") {
+        setActiveView("checkin");
+        requestTeacherBoard();
+      } else {
+        setActiveView("checkin");
+      }
+
+      // Connect to Google Sheet & start 2.5s live polling
+      if (sheetApiUrl) {
+        updateSheetStatusBadge("syncing", "Connecting Sheet...");
+        syncFromGoogleSheet(false);
+        pollTimer = setInterval(() => syncFromGoogleSheet(false), POLL_INTERVAL_MS);
+      } else {
+        updateSheetStatusBadge("local", "Local Sync Mode");
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
