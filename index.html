@@ -61,6 +61,39 @@
       overflow-x: hidden;
     }
 
+    /* Zero-Scroll Single-Screen Lock for Sequencing Workspace (iPad & TV) */
+    html.workspace-active,
+    body.workspace-active {
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    body.workspace-active #app-shell {
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    body.workspace-active #app-header {
+      padding-top: 0.35rem;
+      padding-bottom: 0.35rem;
+    }
+
+    body.workspace-active #app-subtitle {
+      display: none;
+    }
+
+    body.workspace-active #app-main {
+      padding-top: 0.4rem;
+      padding-bottom: 0.5rem;
+      overflow: hidden;
+    }
+
     .font-display {
       font-family: 'Outfit', sans-serif;
     }
@@ -228,55 +261,47 @@
       display: block;
     }
 
-    /* Full-Screen Box Heights for TV & iPad */
-    .grid-all-10 .seq-box {
+    /* Full-Screen Zero-Scroll Box Heights for TV & iPad */
+    .grid-all-10 .seq-box,
+    .grid-zoom-5 .seq-box {
       height: 100%;
-      min-height: clamp(220px, 37vh, 390px);
+      min-height: 0;
+      max-height: 100%;
     }
 
     .grid-all-10 .scene-photo-wrap {
-      height: 45%;
-    }
-
-    .grid-zoom-5 .seq-box {
-      height: 100%;
-      min-height: clamp(360px, 68vh, 640px);
+      height: 48%;
+      min-height: 0;
     }
 
     .grid-zoom-5 .scene-photo-wrap {
-      height: 48%;
-    }
-
-    @media (max-width: 640px) {
-      .grid-all-10 .seq-box {
-        height: 230px;
-        min-height: 230px;
-      }
-      .grid-zoom-5 .seq-box {
-        height: 290px;
-        min-height: 290px;
-      }
+      height: 50%;
+      min-height: 0;
     }
 
     /* Auto-Fit Text Container */
     .card-text-box {
-      flex: 1;
+      flex: 1 1 0%;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 6px 8px;
+      padding: 8px 12px;
       overflow: hidden;
       min-height: 0;
       width: 100%;
     }
 
     .card-text-fit {
+      display: block;
       text-align: center;
       font-weight: 700;
-      line-height: 1.18;
+      line-height: 1.24;
       color: #f8fafc;
-      word-break: break-word;
+      word-break: normal;
+      overflow-wrap: normal;
+      text-wrap: balance;
       width: 100%;
+      margin: 0;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
     }
 
@@ -386,7 +411,7 @@
   <!-- Main Application Shell -->
   <div id="app-shell">
     <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-30 glass-panel border-b border-slate-500/40 px-3 sm:px-6 py-2.5">
+    <header id="app-header" class="sticky top-0 z-30 glass-panel border-b border-slate-500/40 px-3 sm:px-6 py-2.5 shrink-0">
       <div class="w-full max-w-[1920px] mx-auto flex flex-wrap items-center justify-between gap-2">
         <!-- Brand -->
         <div class="flex items-center gap-2.5 min-w-0">
@@ -397,7 +422,7 @@
             <h1 class="font-display font-extrabold text-sm sm:text-lg text-white leading-tight truncate">
               A Faraway World <span class="text-amber-300">• Chapter 2</span>
             </h1>
-            <p class="text-[11px] sm:text-xs text-slate-200/85 truncate">
+            <p id="app-subtitle" class="text-[11px] sm:text-xs text-slate-200/85 truncate">
               "A Good Friend" — Live Multi-iPad Sequencing &amp; Exam
             </p>
           </div>
@@ -450,7 +475,7 @@
     </header>
 
     <!-- Main Full-Screen Container (Edge-to-Edge for TV & iPad) -->
-    <main class="flex-1 w-full max-w-[1920px] mx-auto px-3 sm:px-5 lg:px-6 py-3 sm:py-4 flex flex-col min-h-0">
+    <main id="app-main" class="flex-1 w-full max-w-[1920px] mx-auto px-3 sm:px-5 lg:px-6 py-3 sm:py-4 flex flex-col min-h-0">
 
       <!-- ========================================================= -->
       <!-- VIEW 1: STUDENT iPAD CHECK-IN                             -->
@@ -621,30 +646,33 @@
       <!-- ========================================================= -->
       <!-- VIEW 3: DIRECT 10-BOX REARRANGEMENT WORKSPACE             -->
       <!-- ========================================================= -->
-      <section id="view-workspace" class="hidden w-full flex-1 flex-col gap-3 min-h-0">
-        <!-- Workspace HUD -->
-        <div class="glass-panel rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+      <section id="view-workspace" class="hidden w-full flex-1 flex-col gap-2 min-h-0 h-full overflow-hidden">
+        <!-- Compact Workspace HUD (Leaves Maximum Screen Height for the 10 Boxes) -->
+        <div class="glass-panel rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <!-- Left: Group Identity + Back Button -->
-          <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex items-center gap-2 min-w-0">
             <button type="button"
                     id="ws-back-btn"
                     onclick="exitWorkspace()"
-                    class="px-3 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-500/60 text-slate-100 font-bold text-xs sm:text-sm transition cursor-pointer shrink-0">
+                    class="px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-500/60 text-slate-100 font-bold text-xs sm:text-sm transition cursor-pointer shrink-0">
               ← Back
             </button>
-            <div id="ws-group-badge" class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-display font-black text-xl flex items-center justify-center shadow shrink-0">
+            <div id="ws-group-badge" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-400 text-slate-950 font-display font-black text-base sm:text-lg flex items-center justify-center shadow shrink-0">
               A
             </div>
             <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <h2 id="ws-group-title" class="font-display font-extrabold text-base sm:text-lg text-white leading-tight truncate">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h2 id="ws-group-title" class="font-display font-extrabold text-sm sm:text-base text-white leading-tight truncate">
                   Group A
                 </h2>
-                <span id="ws-mode-pill" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-500/25 border border-sky-400/45 text-sky-100">
+                <span id="ws-mode-pill" class="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold bg-sky-500/25 border border-sky-400/45 text-sky-100">
                   Student Mode
                 </span>
+                <span id="ws-submitted-pill" class="hidden px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 font-bold">
+                  ✅ Submitted
+                </span>
               </div>
-              <p id="ws-members-label" class="text-xs text-slate-200/90 truncate">Members: —</p>
+              <p id="ws-members-label" class="text-[11px] text-slate-200/90 truncate">Members: —</p>
             </div>
           </div>
 
@@ -653,84 +681,74 @@
             <button type="button"
                     id="zoom-btn-all"
                     onclick="setWorkspaceZoom('all')"
-                    class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-amber-400 text-slate-950">
+                    class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition cursor-pointer bg-amber-400 text-slate-950">
               All 10
             </button>
             <button type="button"
                     id="zoom-btn-part1"
                     onclick="setWorkspaceZoom('part1')"
-                    class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-200 hover:bg-slate-800">
+                    class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-200 hover:bg-slate-800">
               1–5 Zoom
             </button>
             <button type="button"
                     id="zoom-btn-part2"
                     onclick="setWorkspaceZoom('part2')"
-                    class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-200 hover:bg-slate-800">
+                    class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-200 hover:bg-slate-800">
               6–10 Zoom
             </button>
           </div>
 
           <!-- Right: Timer + Student OR Teacher Action Buttons -->
-          <div class="flex items-center flex-wrap gap-2">
-            <div class="px-3 py-1.5 rounded-xl bg-slate-950/75 border border-slate-600/50 text-xs sm:text-sm font-mono font-bold text-slate-100">
+          <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
+            <div class="px-2.5 py-1 rounded-xl bg-slate-950/75 border border-slate-600/50 text-xs sm:text-sm font-mono font-bold text-slate-100">
               ⏱️ <span id="ws-timer">00:00</span>
             </div>
 
             <!-- STUDENT-ONLY CONTROLS (Zero Check / Hint / Score buttons!) -->
-            <div id="ws-student-controls" class="flex items-center gap-2">
+            <div id="ws-student-controls" class="flex items-center gap-1.5 sm:gap-2">
               <button type="button"
                       onclick="confirmStudentReshuffle()"
-                      class="px-3 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-500/60 text-slate-100 font-bold text-xs sm:text-sm transition cursor-pointer">
+                      class="px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-500/60 text-slate-100 font-bold text-xs sm:text-sm transition cursor-pointer">
                 🔀 Shuffle
               </button>
               <button type="button"
                       id="btn-submit-sequence"
                       onclick="submitStudentSequence()"
-                      class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-display font-black text-xs sm:text-sm shadow-lg transition cursor-pointer">
+                      class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-display font-black text-xs sm:text-sm shadow-lg transition cursor-pointer">
                 📩 Submit Sequence
               </button>
             </div>
 
             <!-- TEACHER-ONLY CONTROLS (Visible ONLY when unlocked with 123456trevor) -->
-            <div id="ws-teacher-controls" class="hidden items-center flex-wrap gap-2">
-              <div class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/45 text-emerald-100 font-display font-black text-sm">
+            <div id="ws-teacher-controls" class="hidden items-center flex-wrap gap-1.5 sm:gap-2">
+              <div class="px-2.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/45 text-emerald-100 font-display font-black text-xs sm:text-sm">
                 Score: <span id="ws-teacher-score">--/10</span>
               </div>
-              <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/75 border border-slate-600/50 text-slate-200 text-xs font-bold">
+              <div class="px-2 py-1 rounded-xl bg-slate-950/75 border border-slate-600/50 text-slate-200 text-xs font-bold">
                 Checks: <span id="ws-teacher-attempts">0</span>
               </div>
               <button type="button"
                       id="btn-teacher-check"
                       onclick="checkSequenceAnimated()"
-                      class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-display font-black text-xs sm:text-sm shadow-lg transition cursor-pointer">
+                      class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-display font-black text-xs sm:text-sm shadow-lg transition cursor-pointer">
                 ✅ Check Answers
               </button>
               <button type="button"
                       onclick="showTeacherHint()"
-                      class="px-3 py-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/50 text-sky-100 font-bold text-xs sm:text-sm transition cursor-pointer">
+                      class="px-2.5 py-1.5 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/50 text-sky-100 font-bold text-xs sm:text-sm transition cursor-pointer">
                 💡 Hint
               </button>
               <button type="button"
                       onclick="openStoryTheater()"
-                      class="px-3 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-100 font-bold text-xs sm:text-sm transition cursor-pointer">
+                      class="px-2.5 py-1.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-100 font-bold text-xs sm:text-sm transition cursor-pointer">
                 🎬 Theater
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Helper Instruction Strip -->
-        <div id="ws-status-banner" class="glass-panel rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-100 border border-slate-500/45 shrink-0">
-          <span id="ws-instruction-text">
-            👆 <strong>Tap any two boxes</strong> to swap them, use <strong>◀ ▶</strong> arrows, or tap <strong>#1–#10</strong> to jump straight to a slot.
-          </span>
-          <span id="ws-submitted-pill" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 font-bold">
-            ✅ Submitted to Teacher
-          </span>
-        </div>
-
-        <!-- Direct 10-Box Rearrangement Grid (Fills Full Screen Space) -->
-        <div id="sequence-grid" class="flex-1 grid grid-cols-2 sm:grid-cols-5 sm:grid-rows-2 gap-3 grid-all-10 min-h-0"></div>
+        <!-- Direct 10-Box Rearrangement Grid (Locked to 100% Remaining Height — Zero Scrolling!) -->
+        <div id="sequence-grid" class="flex-1 grid grid-cols-2 grid-rows-5 sm:grid-cols-5 sm:grid-rows-2 gap-2 sm:gap-2.5 grid-all-10 min-h-0 h-full overflow-hidden"></div>
       </section>
 
       <!-- ========================================================= -->
@@ -1032,72 +1050,72 @@
       {
         id: 1,
         img: "images/1.jpg",
-        text: "Marquat is shy and has only one real friend at school named Alex.",
+        text: "MARQUAT has only got one friend at school. His name is Alex. Marquat sits with him during the lunch break.",
         palette: ["#1e3a8a", "#0f172a"],
         icon: "🏫"
       },
       {
         id: 2,
         img: "images/2.jpg",
-        text: "Alex always sits with Marquat and talks to him kindly between classes.",
+        text: "After school they sometimes walk home together because they live next door to each other.",
         palette: ["#0f766e", "#0f172a"],
         icon: "🤝"
       },
       {
         id: 3,
         img: "images/3.jpg",
-        text: "Unlike Alex, Marquat studies hard and gets very good marks in every subject.",
+        text: "Alex is very chatty and fun to be with. \"Everybody likes you, Alex! You're very popular,\" Marquat tells him.",
         palette: ["#4338ca", "#111827"],
-        icon: "📚"
+        icon: "💬"
       },
       {
         id: 4,
         img: "images/4.jpg",
-        text: "Alex asks Marquat how many hours he studies, and Marquat stays quiet.",
+        text: "Alex smiles and looks at Marquat, \"Yes, but I'm not good at school, am I?\"",
         palette: ["#7c2d12", "#1c1917"],
-        icon: "🤔"
+        icon: "📚"
       },
       {
         id: 5,
         img: "images/5.jpg",
-        text: "After school ends, Alex and Marquat walk home together through Bute Park.",
+        text: "\"I have to get good marks this year! My parents say I can go to watch the football final in the Millenium Stadium.\"",
         palette: ["#14532d", "#052e16"],
-        icon: "🌳"
+        icon: "⚽"
       },
       {
         id: 6,
         img: "images/6.jpg",
-        text: "Along the path, Alex asks if Marquat wants to visit Nigeria, his parents' homeland.",
-        palette: ["#065f46", "#0f172a"],
-        icon: "🌍"
-      },
-      {
-        id: 7,
-        img: "images/7.jpg",
-        text: "Marquat explains that he was born in Cardiff and has never seen Nigeria yet.",
-        palette: ["#1d4ed8", "#0f172a"],
-        icon: "🗺️"
-      },
-      {
-        id: 8,
-        img: "images/8.jpg",
-        text: "When they reach Marquat's house, Alex suddenly stops outside and looks very sad.",
+        text: "Alex stops outside Marquat's house and looks at him. \"I've got the results of my French test. They're not good.\"",
         palette: ["#4c1d95", "#0f172a"],
         icon: "🏠"
       },
       {
+        id: 7,
+        img: "images/7.jpg",
+        text: "\"When I'm 18, I want to go to a faraway world, to travel as much as possible.\"",
+        palette: ["#1d4ed8", "#0f172a"],
+        icon: "✈️"
+      },
+      {
+        id: 8,
+        img: "images/8.jpg",
+        text: "\"Don't you feel African at all? Just because I'm black doesn't mean I'm not British. I am British, just like you!\"",
+        palette: ["#065f46", "#0f172a"],
+        icon: "🌍"
+      },
+      {
         id: 9,
         img: "images/9.jpg",
-        text: "Marquat notices his friend's worried face and gently asks, 'What's wrong?'",
+        text: "\"I want to do a job I like. My parents only work to make money, but I want to do something I enjoy.\"",
         palette: ["#9a3412", "#0f172a"],
-        icon: "💬"
+        icon: "💼"
       },
       {
         id: 10,
         img: "images/10.jpg",
-        text: "Alex opens up to Marquat, proving how much they trust each other as true friends.",
+        text: "\"I'm sure you can do that, Marquat. After school you can go to university and then get a really good job!\"",
         palette: ["#0e7490", "#0f172a"],
-        icon: "✨"
+        icon: "🎓"
       }
     ];
 
@@ -1738,6 +1756,15 @@
     // ===========================================================
     function setActiveView(viewName) {
       appState.activeView = viewName;
+
+      // Lock viewport height to 100dvh with zero vertical scroll during Sequencing Workspace
+      const isWorkspace = viewName === "workspace";
+      document.documentElement.classList.toggle("workspace-active", isWorkspace);
+      document.body.classList.toggle("workspace-active", isWorkspace);
+      if (isWorkspace) {
+        window.scrollTo(0, 0);
+      }
+
       ["checkin", "teacher", "workspace", "exam"].forEach((v) => {
         const el = document.getElementById("view-" + v);
         if (!el) return;
@@ -2387,14 +2414,14 @@
       const subPill = document.getElementById("ws-submitted-pill");
       if (subPill) subPill.classList.toggle("hidden", !d.submitted);
 
-      // Render 10-Box Grid
+      // Render 10-Box Grid (Locked to 100% of remaining screen height — zero scrolling!)
       const grid = document.getElementById("sequence-grid");
       if (!grid) return;
 
       const isAll = appState.workspaceZoom === "all";
       grid.className = isAll
-        ? "flex-1 grid grid-cols-2 sm:grid-cols-5 sm:grid-rows-2 gap-3 grid-all-10 min-h-0"
-        : "flex-1 grid grid-cols-1 sm:grid-cols-5 sm:grid-rows-1 gap-3.5 grid-zoom-5 min-h-0";
+        ? "flex-1 grid grid-cols-2 grid-rows-5 sm:grid-cols-5 sm:grid-rows-2 gap-2 sm:gap-2.5 grid-all-10 min-h-0 h-full overflow-hidden"
+        : "flex-1 grid grid-cols-2 grid-rows-3 sm:grid-cols-5 sm:grid-rows-1 gap-2 sm:gap-3 grid-zoom-5 min-h-0 h-full overflow-hidden";
 
       const startIdx = appState.workspaceZoom === "part2" ? 5 : 0;
       const endIdx = appState.workspaceZoom === "part1" ? 5 : 10;
@@ -2487,35 +2514,45 @@
       }
 
       grid.innerHTML = htmlParts.join("");
+      fitAllCardTexts();
       requestAnimationFrame(() => fitAllCardTexts());
+      setTimeout(fitAllCardTexts, 120);
     }
 
-    // Binary-search auto-fit text engine: fills entire card text box maximally
+    // High-precision auto-fit text engine: fills each box cleanly with zero overlap or clipping
     function fitAllCardTexts() {
       const boxes = document.querySelectorAll("#sequence-grid .card-text-box");
       boxes.forEach((box) => {
         const textEl = box.querySelector(".card-text-fit");
         if (!textEl) return;
 
-        const maxW = box.clientWidth - 14;
-        const maxH = box.clientHeight - 10;
-        if (maxW <= 10 || maxH <= 10) return;
+        const style = window.getComputedStyle(box);
+        const padY = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+        const maxH = Math.floor(box.clientHeight - padY - 4);
+        const maxW = Math.floor(textEl.clientWidth);
+        if (maxW <= 16 || maxH <= 16) return;
 
-        let low = 10;
-        let high = 56;
-        let best = 12;
+        // Binary search in 0.5px increments (from 8.0px up to 48.0px)
+        let low = 16;
+        let high = 96;
+        let best = 16;
 
         while (low <= high) {
-          const mid = Math.floor((low + high) / 2);
-          textEl.style.fontSize = mid + "px";
-          if (textEl.scrollHeight <= maxH && textEl.scrollWidth <= maxW + 2) {
+          const mid = (low + high) >> 1;
+          textEl.style.fontSize = (mid / 2) + "px";
+
+          const fitsHeight = textEl.scrollHeight <= maxH;
+          const fitsWidth = textEl.scrollWidth <= maxW + 1;
+
+          if (fitsHeight && fitsWidth) {
             best = mid;
             low = mid + 1;
           } else {
             high = mid - 1;
           }
         }
-        textEl.style.fontSize = best + "px";
+
+        textEl.style.fontSize = (best / 2) + "px";
       });
     }
 
@@ -3088,14 +3125,30 @@
 
       // Re-fit card text cleanly whenever TV/iPad window resizes or rotates
       let resizeDebounce = null;
-      window.addEventListener("resize", () => {
+      const handleRefit = () => {
         clearTimeout(resizeDebounce);
         resizeDebounce = setTimeout(() => {
           if (appState.activeView === "workspace") {
             fitAllCardTexts();
           }
-        }, 100);
-      });
+        }, 80);
+      };
+      window.addEventListener("resize", handleRefit);
+      window.addEventListener("orientationchange", handleRefit);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(handleRefit);
+      }
+
+      // Automatically refit text whenever the 10-box grid changes dimensions on iPad/TV
+      const seqGridEl = document.getElementById("sequence-grid");
+      if (seqGridEl && typeof ResizeObserver !== "undefined") {
+        const gridObserver = new ResizeObserver(() => {
+          if (appState.activeView === "workspace") {
+            fitAllCardTexts();
+          }
+        });
+        gridObserver.observe(seqGridEl);
+      }
 
       // Local cross-tab sync fallback
       window.addEventListener("storage", (e) => {
